@@ -6,10 +6,10 @@
 <title>2026 日本北東北・越後湯澤・輕井澤・東京 12日11夜冬季度假完全指南</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --card: #1e293b;
-    --card-alt: #263449;
-    --border: #334155;
+    --bg: #0b1120;
+    --card: #162033;
+    --card-alt: #1e293b;
+    --border: #2e3f5c;
     --text: #f1f5f9;
     --muted: #94a3b8;
     --accent: #38bdf8;
@@ -20,6 +20,8 @@
     --green-soft: rgba(52, 211, 153, 0.14);
     --red: #f87171;
     --red-soft: rgba(248, 113, 113, 0.15);
+    --purple: #c084fc;
+    --purple-soft: rgba(192, 132, 252, 0.14);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -27,94 +29,163 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.65;
-    padding-bottom: 60px;
+    padding-bottom: 70px;
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
+
+  /* Header */
   header {
-    background: linear-gradient(135deg, #0c4a6e 0%, #1e1b4b 60%, #0f172a 100%);
-    padding: 28px 20px 24px;
+    background: radial-gradient(circle at top right, #1e3a8a 0%, #172554 45%, #0b1120 100%);
+    padding: 26px 20px 22px;
     border-bottom: 1px solid var(--border);
   }
-  .container { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 16px; }
   .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .badge {
-    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,0.3);
+    font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,0.32);
   }
-  .badge.gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(251,191,36,0.3); }
-  h1 { font-size: 24px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 8px; }
-  .subtitle { color: #cbd5e1; font-size: 14px; }
+  .badge.gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(251,191,36,0.32); }
+  .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.32); }
+  h1 { font-size: 23px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 6px; line-height: 1.35; }
+  .subtitle { color: #cbd5e1; font-size: 13.5px; }
 
-  /* Quick Nav */
+  /* Sticky Navigation */
   .nav-tabs {
-    position: sticky; top: 0; z-index: 50;
-    background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(10px);
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 16px; display: flex; gap: 8px; overflow-x: auto;
+    padding: 10px 0;
   }
+  .nav-scroll {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 16px;
+    max-width: 980px; margin: 0 auto;
+  }
+  .nav-scroll::-webkit-scrollbar { display: none; }
   .nav-btn {
-    white-space: nowrap; font-size: 13px; font-weight: 600;
-    padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--card); color: var(--text); cursor: pointer;
+    white-space: nowrap; font-size: 13px; font-weight: 700;
+    padding: 7px 14px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); cursor: pointer; transition: 0.15s;
   }
-  .nav-btn:hover, .nav-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .nav-btn:hover, .nav-btn.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
 
   section { margin-top: 26px; }
+  .sec-header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 14px;
+  }
   .sec-title {
-    font-size: 18px; font-weight: 700; margin-bottom: 14px;
+    font-size: 18px; font-weight: 800;
     display: flex; align-items: center; gap: 8px; color: #fff;
   }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+
+  /* Grid & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
   .card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 14px; padding: 16px 18px;
   }
-  .card h3 { font-size: 15px; color: var(--accent); margin-bottom: 8px; }
-  .info-list { list-style: none; font-size: 14px; }
-  .info-list li { padding: 4px 0; border-bottom: 1px dashed rgba(148,163,184,0.18); }
+  .card h3 { font-size: 15px; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .info-list { list-style: none; font-size: 13.5px; }
+  .info-list li { padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.18); }
   .info-list li:last-child { border-bottom: none; }
 
+  /* Interactive Checklist */
+  .chk-item {
+    display: flex; align-items: flex-start; gap: 10px; cursor: pointer;
+    padding: 7px 6px; border-radius: 8px; transition: 0.15s;
+  }
+  .chk-item:hover { background: rgba(255,255,255,0.04); }
+  .chk-item input[type="checkbox"] {
+    margin-top: 4px; width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; flex-shrink: 0;
+  }
+  .chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
   /* Link Buttons */
-  .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
   .ext-link {
     display: flex; justify-content: space-between; align-items: center;
     background: var(--card); border: 1px solid var(--border);
-    padding: 11px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    padding: 11px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
     color: var(--text); transition: 0.15s;
   }
-  .ext-link:hover { border-color: var(--accent); background: var(--card-alt); text-decoration: none; }
+  .ext-link:hover { border-color: var(--accent); background: var(--card-alt); text-decoration: none; transform: translateY(-1px); }
   .ext-link span.tag {
     font-size: 11px; padding: 2px 8px; border-radius: 6px;
     background: var(--accent-soft); color: var(--accent); margin-left: 8px; white-space: nowrap;
   }
   .ext-link span.tag.warn { background: var(--gold-soft); color: var(--gold); }
+  .ext-link span.tag.ok { background: var(--green-soft); color: var(--green); }
 
   /* Overview Table */
   .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--card); }
   th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-  th { background: #162033; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  th { background: #10192b; color: var(--accent); font-weight: 700; white-space: nowrap; }
   tr:last-child td { border-bottom: none; }
+  tr.clickable-row { cursor: pointer; transition: 0.12s; }
+  tr.clickable-row:hover { background: rgba(56, 189, 248, 0.08); }
 
-  /* Day Cards */
+  /* Filter & Accordion Toolbar */
+  .toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 14px; background: var(--card); padding: 10px 14px;
+    border-radius: 12px; border: 1px solid var(--border);
+  }
+  .filter-group, .action-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--card-alt); color: var(--text);
+    cursor: pointer; transition: 0.15s;
+  }
+  .pill-btn:hover { border-color: var(--accent); }
+  .pill-btn.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+  .ctrl-btn {
+    font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px;
+    border: 1px solid rgba(251,191,36,0.35); background: var(--gold-soft); color: var(--gold);
+    cursor: pointer; transition: 0.15s;
+  }
+  .ctrl-btn:hover { background: var(--gold); color: #0b1120; }
+
+  /* Day Accordion Cards */
   .day-card {
     background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; margin-bottom: 16px; overflow: hidden;
+    border-radius: 14px; margin-bottom: 14px; overflow: hidden; transition: 0.2s;
   }
+  .day-card.hidden { display: none; }
   .day-header {
-    background: linear-gradient(90deg, #1e293b 0%, #172554 100%);
-    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, #162033 0%, #172554 100%);
+    padding: 14px 16px; cursor: pointer; user-select: none;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   }
-  .day-title { font-size: 16px; font-weight: 800; color: #fff; }
+  .day-header:hover { background: linear-gradient(90deg, #1b2840 0%, #1e326e 100%); }
+  .day-header-left { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 240px; }
+  .day-title { font-size: 15.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .day-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .weather-pill {
+    font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 6px;
+    background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192,132,252,0.3);
+  }
   .day-stay {
-    font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 7px;
     background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.3);
   }
-  .day-body { padding: 16px 18px; }
+  .day-stay.pending {
+    background: var(--gold-soft); color: var(--gold); border-color: rgba(251,191,36,0.3);
+  }
+  .chevron {
+    font-size: 13px; color: var(--accent); font-weight: 800;
+    padding: 4px 10px; border-radius: 8px; background: rgba(56,189,248,0.1);
+    transition: transform 0.2s;
+  }
+  .day-card.collapsed .chevron { transform: rotate(-90deg); }
+  .day-card.collapsed .day-body { display: none; }
+  .day-card.collapsed .day-header { border-bottom: none; }
+
+  .day-body { padding: 16px 18px; border-top: 1px solid var(--border); }
   .timeline { list-style: none; border-left: 2px solid var(--accent); padding-left: 16px; margin-left: 6px; }
-  .timeline li { position: relative; margin-bottom: 14px; font-size: 14px; }
+  .timeline li { position: relative; margin-bottom: 13px; font-size: 13.8px; }
   .timeline li:last-child { margin-bottom: 0; }
   .timeline li::before {
     content: ""; position: absolute; left: -21px; top: 6px;
@@ -125,27 +196,80 @@
     color: var(--gold); background: var(--gold-soft);
     padding: 1px 8px; border-radius: 6px; margin-right: 6px;
   }
+
+  /* Alert & Tip Boxes */
   .alert-box {
     margin-top: 12px; padding: 11px 14px; border-radius: 10px; font-size: 13px;
     background: var(--gold-soft); border: 1px solid rgba(251,191,36,0.35); color: #fef3c7;
   }
   .alert-box.red {
-    background: var(--red-soft); border-color: rgba(248,113,113,0.35); color: #fee2e2;
+    background: var(--red-soft); border-color: rgba(248,113,113,0.38); color: #fee2e2;
   }
-  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .mini-btn {
-    font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 7px;
-    background: var(--card-alt); border: 1px solid var(--border); color: var(--accent);
+  .alert-box.green {
+    background: var(--green-soft); border-color: rgba(52,211,153,0.38); color: #d1fae5;
   }
-  .mini-btn:hover { background: var(--accent); color: #0f172a; text-decoration: none; }
 
-  /* Phrase Cards */
-  .jp-card {
-    background: var(--card-alt); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;
+  /* Action Button Rows */
+  .btn-group-label {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    margin-top: 12px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
   }
-  .jp-label { font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
-  .jp-text { font-size: 15px; font-weight: 700; color: #fff; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .mini-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px;
+    background: var(--card-alt); border: 1px solid var(--border); color: var(--accent);
+    transition: 0.15s;
+  }
+  .mini-btn:hover { background: var(--accent); color: #0b1120; text-decoration: none; }
+  .mini-btn.food { border-color: rgba(251,191,36,0.35); color: var(--gold); }
+  .mini-btn.food:hover { background: var(--gold); color: #0b1120; }
+  .mini-btn.hotel { border-color: rgba(52,211,153,0.35); color: var(--green); }
+  .mini-btn.hotel:hover { background: var(--green); color: #0b1120; }
+
+  /* Japanese Phrase Cards */
+  .jp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .jp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .jp-label { font-size: 12.5px; color: var(--gold); font-weight: 700; }
+  .jp-actions { display: flex; gap: 6px; }
+  .jp-btn {
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--card-alt); color: var(--accent); cursor: pointer;
+  }
+  .jp-btn:hover { background: var(--accent); color: #0b1120; }
+  .jp-text { font-size: 15.5px; font-weight: 700; color: #fff; line-height: 1.5; }
+  .jp-zh { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+  /* Fullscreen Modal for Japanese Cards */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 9, 20, 0.92); backdrop-filter: blur(6px);
+    padding: 20px; align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #ffffff; color: #0f172a; max-width: 680px; width: 100%;
+    border-radius: 18px; padding: 28px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal-tag { font-size: 13px; font-weight: 800; color: #0284c7; margin-bottom: 12px; }
+  .modal-jp { font-size: 24px; font-weight: 900; line-height: 1.55; color: #0f172a; margin-bottom: 16px; }
+  .modal-zh { font-size: 14px; color: #475569; margin-bottom: 22px; }
+  .modal-close {
+    font-size: 15px; font-weight: 800; padding: 10px 28px; border-radius: 10px;
+    border: none; background: #0f172a; color: #fff; cursor: pointer;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #0b1120; font-weight: 800; font-size: 13px;
+    padding: 9px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0; pointer-events: none; transition: 0.25s; z-index: 120;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -154,46 +278,48 @@
   <div class="container">
     <div class="badge-row">
       <span class="badge">2026年12月14日 – 12月25日（12日11夜）</span>
-      <span class="badge gold">冬季巴士時刻表已核實版</span>
-      <span class="badge">NEW JR EAST PASS 東北 10日券</span>
+      <span class="badge green">已鎖定：星野青森屋・雪の花・東京上野</span>
+      <span class="badge gold">NEW JR EAST PASS 東北 10日券</span>
     </div>
     <h1>❄️ 日本北東北・越後湯澤・輕井澤・東京冬季度假全攻略</h1>
-    <p class="subtitle">已剔除大館秋田犬行程・精準銜接八甲田號、星野青森屋專車、大內宿猿游號及清津峽直通觀光巴士</p>
+    <p class="subtitle">北至南單向鐵路動線｜含 12月中旬天氣穿衣指南、沿線美食 Google Maps 定位、冬季防中伏警報及日文放大指差卡</p>
   </div>
 </header>
 
 <div class="nav-tabs">
-  <div class="container" style="display:flex;gap:8px;overflow-x:auto;">
-    <button class="nav-btn active" onclick="scrollToSec('sec-links')">🔗 官方巴士預約連結</button>
-    <button class="nav-btn" onclick="scrollToSec('sec-overview')">📅 12日總覽表</button>
-    <button class="nav-btn" onclick="scrollToSec('sec-daily')">🚄 每日精準時間表</button>
-    <button class="nav-btn" onclick="scrollToSec('sec-tax')">🧾 2026退稅新制</button>
-    <button class="nav-btn" onclick="scrollToSec('sec-jp')">🗣️ 日文指差溝通卡</button>
+  <div class="nav-scroll">
+    <button class="nav-btn active" onclick="scrollToSec('sec-links', this)">🔗 官方預約連結</button>
+    <button class="nav-btn" onclick="scrollToSec('sec-overview', this)">📅 12日總覽表</button>
+    <button class="nav-btn" onclick="scrollToSec('sec-daily', this)">🚄 每日精準時間表</button>
+    <button class="nav-btn" onclick="scrollToSec('sec-weather', this)">❄️ 12月天氣與裝備</button>
+    <button class="nav-btn" onclick="scrollToSec('sec-tax', this)">🧾 2026退稅新制</button>
+    <button class="nav-btn" onclick="scrollToSec('sec-jp', this)">🗣️ 日文指差放大卡</button>
   </div>
 </div>
 
 <div class="container">
 
-  <!-- 航班與核心票券 -->
+  <!-- 航班與核心票券 + 可勾選行前清單 -->
   <section>
     <div class="grid-2">
       <div class="card">
-        <h3>✈️ 航班與核心交通券</h3>
+        <h3>✈️ 航班與 NEW JR EAST PASS 區間</h3>
         <ul class="info-list">
-          <li><strong>去程</strong>：12/14 (週一) Jetstar GK028｜香港 T1 (01:10) ➔ 成田 T3 (06:20)</li>
-          <li><strong>回程</strong>：12/25 (週五) Jetstar GK027｜成田 T3 (19:30) ➔ 香港 T1 (23:45)</li>
-          <li><strong>JR Pass</strong>：NEW JR EAST PASS（東北地區 10日券・¥50,000）<br><span style="color:var(--gold);font-size:12.5px;">有效期間：12/14 (Day 1) 至 12/23 (Day 10) 連續 10 日</span></li>
-          <li><strong>自費交通</strong>：各類山區／觀光巴士、Day 7 會津鐵道、Day 10 中輕井澤信濃鐵道、Day 11–12 東京地鐵及京成 Skyliner</li>
+          <li><strong>去程航班</strong>：12/14 (週一) Jetstar GK028｜香港 T1 (01:10) ➔ 成田 T3 (06:20)</li>
+          <li><strong>回程航班</strong>：12/25 (週五) Jetstar GK027｜成田 T3 (19:30) ➔ 香港 T1 (23:45)</li>
+          <li><strong>JR Pass 啟用日</strong>：NEW JR EAST PASS（東北地區 10日券・¥50,000）<br><span style="color:var(--gold);font-size:12.5px;">連續 10 日有效：12/14 (Day 1 成田出發) 至 12/23 (Day 10 輕井澤返上野)</span></li>
+          <li><strong>自費交通段</strong>：各山區／觀光巴士、Day 7 會津鐵道（西若松～湯野上溫泉）、Day 10 中輕井澤信濃鐵道、Day 11–12 東京地鐵及京成 Skyliner</li>
         </ul>
       </div>
       <div class="card">
-        <h3>⚠️ 出發前必做預約清單（Winter Checklist）</h3>
-        <ul class="info-list">
-          <li><strong>1. JR East Pass 劃位</strong>：預訂 Day 1、2、4、5、6、7、8、9、10 全車指定席新幹線</li>
-          <li><strong>2. Day 2 八甲田號 JR 巴士</strong>：冬季（11/12–3/31）去程必須事前網上預約</li>
-          <li><strong>3. Day 2–4 星野青森屋專車</strong>：最遲乘車前 1 日於官網預約 4 程三澤站接駁</li>
-          <li><strong>4. Day 7 大內宿「猿游號」</strong>：冬季每日運行，前一日 19:00 前官網預約優先留位</li>
-          <li><strong>5. Day 9 清津峽直通 Tour Bus</strong>：12/22 週二正常運行（逢週三休息），網上預購套票</li>
+        <h3>✅ 出發前可勾選清單（自動儲存進度）</h3>
+        <ul class="info-list" id="checklist">
+          <li><label class="chk-item"><input type="checkbox" data-key="chk1"><span><strong>1. JR East Pass 新幹線劃位</strong>：預訂 Day 1, 2, 4, 5, 6, 7, 8, 9, 10 指定席（出發前 1 個月開放）</span></label></li>
+          <li><label class="chk-item"><input type="checkbox" data-key="chk2"><span><strong>2. Day 2 八甲田號 JR 巴士</strong>：冬季（11/12–3/31）去程 08:10 / 09:20 必須事前網上預約</span></label></li>
+          <li><label class="chk-item"><input type="checkbox" data-key="chk3"><span><strong>3. Day 2–4 星野青森屋專車</strong>：最遲乘車前 1 日官網預約 4 程三澤站接駁巴士</span></label></li>
+          <li><label class="chk-item"><input type="checkbox" data-key="chk4"><span><strong>4. Day 7 大內宿「猿游號」</strong>：冬季每日運行，前 1 日 19:00 前網上優先留位</span></label></li>
+          <li><label class="chk-item"><input type="checkbox" data-key="chk5"><span><strong>5. Day 9 清津峽直通巴士</strong>：確認已重訂 12/22（週二）09:50 班次並取消 12/23 舊單</span></label></li>
+          <li><label class="chk-item"><input type="checkbox" data-key="chk6"><span><strong>6. Day 4–5 住宿確認</strong>：最終落實田澤湖溫泉區及盛岡站前酒店預訂</span></label></li>
         </ul>
       </div>
     </div>
@@ -201,7 +327,9 @@
 
   <!-- 官方巴士及預約網站連結 -->
   <section id="sec-links">
-    <div class="sec-title">🔗 全程巴士、接駁車及觀光巴士官方網站連結</div>
+    <div class="sec-header">
+      <div class="sec-title">🔗 全程巴士、接駁車及官方預約網站</div>
+    </div>
     <div class="link-grid">
       <a class="ext-link" href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index" target="_blank" rel="noopener">
         <span>🚄 JR-EAST Train Reservation（買 Pass & 劃位）</span>
@@ -231,16 +359,16 @@
         <span>📝 大內宿「猿游號」官方網上優先留位表單</span>
         <span class="tag warn">前1日19:00止</span>
       </a>
-      <a class="ext-link" href="https://nakasato-kiyotsu.com/news/info/1540" target="_blank" rel="noopener">
-        <span>🏞️ 清津峽官網：湯澤 ⇄ 清津峽直通巴士公告</span>
-        <span class="tag">冬季營業</span>
+      <a class="ext-link" href="https://dormy-hotels.com/resort/hotels/yukinohana/" target="_blank" rel="noopener">
+        <span>♨️ 湯けむりの宿 雪の花（Day 8 已訂旅館官網）</span>
+        <span class="tag ok">已預訂</span>
       </a>
       <a class="ext-link" href="https://select-type.com/rsv/?id=tGxQklTCfGU" target="_blank" rel="noopener">
-        <span>🎫 雪國觀光舍「清津峽入坑券＋往復巴士」預約</span>
-        <span class="tag warn">週二有車</span>
+        <span>🎫 雪國觀光舍「清津峽直通巴士」預約（用日文版）</span>
+        <span class="tag warn">12/22 09:50</span>
       </a>
       <a class="ext-link" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">
-        <span>🛂 Visit Japan Web（入境申報 & 免稅 QR 碼）</span>
+        <span>🛂 Visit Japan Web（入境申報 & 機場退稅確認）</span>
         <span class="tag">退稅必備</span>
       </a>
     </div>
@@ -248,74 +376,89 @@
 
   <!-- 12日總覽表 -->
   <section id="sec-overview">
-    <div class="sec-title">📅 12日11夜最新總覽表（已對齊冬季時刻）</div>
+    <div class="sec-header">
+      <div class="sec-title">📅 12日11夜最新總覽表（點擊任意日子可跳轉詳細時間表）</div>
+    </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>日期</th>
+            <th>天氣參考</th>
             <th>核心路線與冬季接駁重點</th>
             <th>過夜住宿</th>
           </tr>
         </thead>
         <tbody>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-1')">
             <td><strong>Day 1</strong><br>12/14 (一)</td>
-            <td>成田 T2 機台取 Pass ➔ 仙台半日遊（食炭燒牛舌、行街）➔ 傍晚新幹線直衝青森</td>
+            <td>1°C – 8°C<br>乾冷多晴</td>
+            <td>成田 T2 機台取 Pass ➔ 仙台半日遊（善治郎炭燒牛舌）➔ 傍晚新幹線直衝青森</td>
             <td>青森站前酒店</td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-2')">
             <td><strong>Day 2</strong><br>12/15 (二)</td>
-            <td>08:10 / 09:20 預約巴士「八甲田號」賞樹冰 ➔ 下午青森鐵道至三澤，轉 <strong>15:10 / 16:00</strong> 酒店專車</td>
-            <td>星野集團 青森屋 (1)</td>
+            <td>-3°C – 3°C<br>降雪結冰</td>
+            <td>08:10 / 09:20 預約巴士「八甲田號」賞樹冰 ➔ 下午青森鐵道至三澤，轉 <strong>15:10 / 16:00</strong> 專車</td>
+            <td><strong>星野集團 青森屋 (1)</strong></td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-3')">
             <td><strong>Day 3</strong><br>12/16 (三)</td>
+            <td>-3°C – 3°C<br>雪見庭園</td>
             <td>朝早暖爐馬車＋雪見池塘 ➔ <strong>11:20</strong> 專車出三澤站轉巴士去十和田市現代美術館</td>
-            <td>星野集團 青森屋 (2)</td>
+            <td><strong>星野集團 青森屋 (2)</strong></td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-4')">
             <td><strong>Day 4</strong><br>12/17 (四)</td>
-            <td><strong>09:30</strong> 專車出三澤站 ➔ 青森市（廣田神社＋青森縣立美術館）➔ 下午新幹線直達田澤湖溫泉</td>
+            <td>-4°C – 2°C<br>內陸嚴寒</td>
+            <td><strong>09:30</strong> 專車出三澤站 ➔ 青森市（廣田神社＋青森縣立美術館）➔ 新幹線直達田澤湖溫泉</td>
             <td>田澤湖溫泉區</td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-5')">
             <td><strong>Day 5</strong><br>12/18 (五)</td>
-            <td>朝早<strong>10:45</strong>「田澤湖一周線」賞雪 ➔ 中午新幹線（13分鐘）去角館武家屋敷 ➔ 傍晚返盛岡</td>
+            <td>-4°C – 2°C<br>積雪深厚</td>
+            <td>朝早 <strong>10:45</strong>「田澤湖一周線」賞辰子像 ➔ 中午新幹線（13分鐘）去角館武家屋敷 ➔ 返盛岡</td>
             <td>盛岡站前酒店</td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-6')">
             <td><strong>Day 6</strong><br>12/19 (六)</td>
-            <td>盛岡搭新幹線南下會津若松（逛七日町／鶴城雪景、食會津醬汁豬排飯）</td>
+            <td>-3°C – 3°C<br>山區積雪</td>
+            <td>盛岡搭新幹線南下會津若松（逛鶴城雪景／七日町、買翌日大內宿套票＋¥190 實體票）</td>
             <td>會津若松</td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-7')">
             <td><strong>Day 7</strong><br>12/20 (日)</td>
+            <td>-3°C – 3°C<br>暗冰防滑</td>
             <td>會津鐵道＋<strong>「猿游號」</strong>巴士遊大內宿茅葺雪景、食大蔥蕎麥麵 ➔ 下午經郡山直落大宮</td>
             <td>大宮站前酒店</td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-8')">
             <td><strong>Day 8</strong><br>12/21 (一)</td>
-            <td>大宮 55 分鐘直達越後湯澤（清酒博物館試飲、爆彈飯糰、溫泉街浸湯）</td>
-            <td>越後湯澤溫泉旅館</td>
+            <td>-2°C – 3°C<br>豪雪地帶</td>
+            <td>大宮 55 分鐘直達越後湯澤（清酒博物館、爆彈飯糰、15:00 入住雪之花浸 3 間免費貸切湯屋）</td>
+            <td><strong>湯けむりの宿 雪の花〔已訂〕</strong></td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-9')">
             <td><strong>Day 9</strong><br>12/22 (二)</td>
-            <td><strong>09:50</strong> 雪國觀光舍直通巴士遊清津峽 ➔ 下午新幹線（50分鐘）去輕井澤行 Outlet 燈飾</td>
+            <td>-4°C – 4°C<br>晴冷乾燥</td>
+            <td>09:15 雪之花寄存大喼 ➔ <strong>09:50</strong> 雪國觀光舍直通巴士遊清津峽 ➔ 下午新幹線去輕井澤</td>
             <td>輕井澤</td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-10')">
             <td><strong>Day 10</strong><br>12/23 (三)</td>
-            <td>輕井澤晨間漫步（雲場池／高原教堂）➔ 下午新幹線返東京上野（<strong>Pass 最後一日</strong>）</td>
-            <td>已訂東京上野酒店 (1)</td>
+            <td>3°C – 12°C<br>晴朗乾燥</td>
+            <td>輕井澤晨間漫步（雲場池／舊輕井澤）➔ 下午新幹線返東京上野（<strong>Pass 最後一日</strong>）</td>
+            <td><strong>東京上野酒店 (1)〔已訂〕</strong></td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-11')">
             <td><strong>Day 11</strong><br>12/24 (四)</td>
-            <td>東京平安夜自由活動（銀座／澀谷購物、丸之內／六本木聖誕燈飾，拍 Suica）</td>
-            <td>已訂東京上野酒店 (2)</td>
+            <td>3°C – 12°C<br>夜涼晴朗</td>
+            <td>東京平安夜自由活動（銀座／澀谷購物、丸之內／六本木聖誕燈飾，全程拍 Suica）</td>
+            <td><strong>東京上野酒店 (2)〔已訂〕</strong></td>
           </tr>
-          <tr>
+          <tr class="clickable-row" onclick="jumpToDay('day-12')">
             <td><strong>Day 12</strong><br>12/25 (五)</td>
+            <td>3°C – 12°C<br>返港日</td>
             <td>上野最後衝刺（阿美橫丁／多慶屋）➔ <strong>16:00 Skyliner</strong> 去成田 T3 辦新制退稅＋返港</td>
             <td>溫暖的家 🏠</td>
           </tr>
@@ -326,88 +469,137 @@
 
   <!-- 每日詳細時間表 -->
   <section id="sec-daily">
-    <div class="sec-title">🚄 每日詳細接駁時間與路線安排</div>
+    <div class="sec-header">
+      <div class="sec-title">🚄 每日詳細接駁時間、美食定位與防中伏提醒</div>
+    </div>
+
+    <!-- 互動篩選與展開控制列 -->
+    <div class="toolbar">
+      <div class="filter-group">
+        <button class="pill-btn active" onclick="filterDays('all', this)">全部 12 日</button>
+        <button class="pill-btn" onclick="filterDays('alert', this)">⚠️ 冬季警報／必看提醒</button>
+        <button class="pill-btn" onclick="filterDays('booked', this)">✅ 已訂重點住宿日</button>
+        <button class="pill-btn" onclick="filterDays('pass', this)">🚄 JR Pass 有效日 (D1–D10)</button>
+      </div>
+      <div class="action-group">
+        <button class="ctrl-btn" onclick="toggleAllDays(false)">📖 全部展開</button>
+        <button class="ctrl-btn" onclick="toggleAllDays(true)">📁 全部收合</button>
+      </div>
+    </div>
 
     <!-- Day 1 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 1｜12月14日 (週一)：香港 ➔ 成田 T3 ➔ 仙台半日遊 ➔ 青森</div>
-        <div class="day-stay">🏨 住宿：青森站前酒店</div>
+    <div class="day-card" id="day-1" data-tags="pass">
+      <div class="day-header" onclick="toggleDay('day-1')">
+        <div class="day-header-left">
+          <div class="day-title">Day 1｜12月14日 (週一)：香港 ➔ 成田 T3 ➔ 仙台半日遊 ➔ 青森</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 仙台・青森：1°C – 8°C（乾冷多晴）</span>
+            <span class="day-stay pending">🏨 住宿：青森站前酒店</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
           <li><span class="time-pill">06:20 – 08:15</span>抵達成田機場 T3，步行有蓋通道（15 分鐘）至 T2 B1 層，利用具護照掃描器之 JR 指定席售票機自助兌換「NEW JR EAST PASS（10日券）」並劃位（人工服務中心 08:30 先開門）。</li>
           <li><span class="time-pill">08:30 – 11:45</span>乘 N'EX 至東京站（55 分鐘），轉東北新幹線 Hayabusa 號（1 小時 33 分鐘）直達「JR 仙台站」，先將大喼鎖入車站儲物櫃。</li>
-          <li><span class="time-pill">12:00 – 16:30</span>仙台站 3 樓牛舌通食炭燒厚切牛舌（善治郎／利久），順道逛 S-PAL 百貨及一番町商店街適應時差。</li>
+          <li><span class="time-pill">12:00 – 16:30</span>仙台站 3 樓牛舌通食炭燒厚切牛舌（推薦<strong>炭燒牛舌 善治郎</strong>／利久），順道逛 S-PAL 百貨及一番町商店街適應時差。</li>
           <li><span class="time-pill">17:00 – 19:00</span>仙台站搭東北新幹線 Hayabusa 號至「新青森站」（約 1 小時 40 分鐘），同站轉乘 JR 奧羽本線普通車（6 分鐘，JR Pass 包埋）抵達「JR 青森站」辦理入住。</li>
         </ul>
+        <div class="btn-group-label">📍 交通與美食 Google Maps 定位</div>
         <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=JR+Sendai+Station" target="_blank">📍 仙台站地圖</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=JR+Aomori+Station" target="_blank">📍 青森站地圖</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=JR+Sendai+Station" target="_blank">📍 仙台站</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=炭焼牛たん東山+or+たんや善治郎+仙台駅牛たん通り店" target="_blank">🥩 善治郎 仙台站牛舌通店</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=JR+Aomori+Station" target="_blank">📍 青森站</a>
         </div>
       </div>
     </div>
 
     <!-- Day 2 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 2｜12月15日 (週二)：八甲田纜車賞樹冰 ➔ 星野集團 青森屋</div>
-        <div class="day-stay">🏨 住宿：星野集團 青森屋（連住第 1 晚）</div>
+    <div class="day-card" id="day-2" data-tags="alert booked pass">
+      <div class="day-header" onclick="toggleDay('day-2')">
+        <div class="day-header-left">
+          <div class="day-title">Day 2｜12月15日 (週二)：八甲田纜車賞樹冰 ➔ 星野集團 青森屋</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 八甲田・三澤：-3°C – 3°C（降雪結冰・山頂嚴寒）</span>
+            <span class="day-stay">✅ 住宿：星野集團 青森屋（連住第 1 晚）</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
-          <li><span class="time-pill">08:10 – 09:10</span>退房並於青森站寄存行李，前往東口 11 號巴士站搭<strong>已預約之 JR 巴士「八甲田號」</strong>上山抵達「八甲田纜車站」（後備班次：09:20 開 ➔ 10:45 到）。</li>
-          <li><span class="time-pill">09:15 – 11:00</span>乘「八甲田纜車」登頂賞霧冰雪原與早期樹冰（單程 10 分鐘，山頂氣溫極低注意防風）。</li>
-          <li><span class="time-pill">11:08 – 12:03</span>於纜車站前搭回程「八甲田號」（回程免預約，排隊上車）返抵青森站（若搭 09:20 上山則搭 <strong>13:43 回程 ➔ 14:38 到青森站</strong>），於站前食午餐並取回行李。</li>
+          <li><span class="time-pill">08:10 – 09:10</span>退房並於青森站寄存行李，前往東口 11 號巴士站搭<strong>已預約之 JR 巴士「はっこうだ（八甲田）2號」</strong>上山抵達「八甲田纜車站」（後備班次：4號 09:20 開 ➔ 10:45 到）。</li>
+          <li><span class="time-pill">09:15 – 11:00</span>乘「八甲田纜車」登頂賞霧冰雪原與早期樹冰（單程 10 分鐘，山頂體感可低至 -10°C 注意防風）。</li>
+          <li><span class="time-pill">11:08 – 12:03</span>於纜車站前搭回程「八甲田 1號」（回程免預約，排隊上車）返抵青森站（若搭 09:20 上山則搭 <strong>13:43 回程 3號 ➔ 14:38 到青森站</strong>），於站前食午餐並取回行李。</li>
           <li><span class="time-pill">13:45 – 14:56</span>於青森站搭「青い森鉄道（青森鐵道，JR Pass 全程包埋）」直達「三澤站」（後備班次：14:43 開 ➔ 15:44 到三澤站）。</li>
-          <li><span class="time-pill">15:10 / 16:00</span>於三澤站東口乘搭<strong>已預約之「星野集團 青森屋」免費接駁專車</strong>（車程 3 分鐘），辦理入住後浸水上露天風呂「浮湯」及觀賞睡魔祭典表演。</li>
+          <li><span class="time-pill">15:10 / 16:00</span>於三澤站東口乘搭<strong>已預約之「星野集團 青森屋」免費接駁專車</strong>（車程 3 分鐘），入住後即刻預約翌日「暖爐馬車」，晚上浸水上露天風呂「浮湯」及歎「のれそれ食堂」青森鄉土自助餐。</li>
         </ul>
         <div class="alert-box">
-          <strong>❄️ 冬季營運提醒：</strong>JR 巴士冬季（11/12–3/31）僅運行「青森 ⇄ 纜車站 ⇄ 酸湯溫泉」，<strong>去程必須事前網上預約</strong>。若纜車因強風停駛，可改逛青森站步行 5 分鐘內之「睡魔之家 WA・RASSE」及「A-FACTORY」。青森屋三澤站下午發車時間為 <strong>15:10、15:45、16:00、16:55</strong>（須最遲前 1 日官網預約）。
+          <strong>❄️ 冬季營運與停駛應變提醒：</strong>JR 巴士冬季（11/12–3/31）僅運行「青森 ⇄ 纜車站 ⇄ 酸湯溫泉」，<strong>去程必須事前網上預約</strong>。若纜車因強風停駛，無需喺纜車站落車，可直接坐到終點「酸湯溫泉」泡千年檜木大浴場；或改逛青森站步行 5 分鐘內之「睡魔之家 WA・RASSE」及「A-FACTORY」。青森屋三澤站下午發車時間為 <strong>15:10、15:45、16:00、16:55</strong>（須最遲前 1 日官網預約）。
         </div>
+        <div class="btn-group-label">🚌 官方預約與美食地圖</div>
         <div class="btn-row">
           <a class="mini-btn" href="https://www.jrbustohoku.co.jp/route/11/283/" target="_blank">🚌 預約八甲田號巴士</a>
           <a class="mini-btn" href="https://hoshinoresorts.com/ja/hotels/aomoriya/access/" target="_blank">🚌 預約青森屋專車</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Hakkoda+Ropeway" target="_blank">📍 八甲田纜車地圖</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Hakkoda+Ropeway" target="_blank">📍 八甲田纜車</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=A-FACTORY+Aomori" target="_blank">🍎 A-FACTORY 蘋果酒與午餐</a>
+          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Hoshino+Resorts+Aomoriya" target="_blank">🏮 星野集團 青森屋</a>
         </div>
       </div>
     </div>
 
     <!-- Day 3 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 3｜12月16日 (週三)：青森屋暖爐馬車 ➔ 十和田市現代美術館</div>
-        <div class="day-stay">🏨 住宿：星野集團 青森屋（連住第 2 晚）</div>
+    <div class="day-card" id="day-3" data-tags="booked pass">
+      <div class="day-header" onclick="toggleDay('day-3')">
+        <div class="day-header-left">
+          <div class="day-title">Day 3｜12月16日 (週三)：青森屋暖爐馬車 ➔ 十和田市現代美術館</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 三澤・十和田：-3°C – 3°C（雪見庭園・戶外風大）</span>
+            <span class="day-stay">✅ 住宿：星野集團 青森屋（連住第 2 晚）</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
-          <li><span class="time-pill">09:30 – 11:00</span>體驗冬季限定「暖爐馬車（ストーブ馬車）」遊園（記得 Day 2 入住時於前台預約）及漫步公園雪見池塘。</li>
+          <li><span class="time-pill">09:30 – 11:00</span>體驗冬季限定「暖爐馬車（ストーブ馬車）」遊園（車內烤魷魚＋熱飲）及漫步公園雪見池塘、免費蘋果汁水龍頭。</li>
           <li><span class="time-pill">11:20 – 12:18</span>乘<strong>已預約之 11:20 青森屋接駁專車</strong>出三澤站（11:23 到）➔ 於三澤站正面口 2 號站轉乘「十和田觀光電鐵巴士（十和田～三澤線）」<strong>11:45 班次</strong>（車程 33 分鐘，車費 ¥850，JR Pass 唔包），直達「十和田市現代美術館」門前落車（後備：11:40 專車接 12:45 巴士）。</li>
-          <li><span class="time-pill">12:20 – 14:40</span>參觀十和田市現代美術館及官廳街通雪地戶外藝術裝置（草間彌生南瓜、巨型螞蟻等），於館內咖啡廳或附近食午餐。</li>
+          <li><span class="time-pill">12:20 – 14:40</span>參觀十和田市現代美術館及官廳街通雪地戶外藝術裝置（草間彌生南瓜、巨型螞蟻等），於館內 cube cafe 或附近品嚐十和田名物「牛五花鐵板燒（バラ焼き）」。</li>
           <li><span class="time-pill">14:47 – 15:48</span>於美術館前巴士站搭<strong>14:47 回程巴士</strong>返三澤站（15:20 抵達）➔ 轉乘<strong>已預約之 15:45 青森屋接駁專車</strong>返酒店（後備：搭 16:12 巴士 16:50 到三澤站，接 16:55 尾班專車；萬一延誤搭的士返酒店亦僅需 3 分鐘約 ¥700）。</li>
         </ul>
+        <div class="btn-group-label">🚌 時刻表與美食地圖</div>
         <div class="btn-row">
           <a class="mini-btn" href="https://www.toutetsu.co.jp/jikoku/towada-misawa.htm" target="_blank">🚌 十和田～三澤線時刻表</a>
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Towada+Art+Center" target="_blank">📍 十和田市現代美術館</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=司バラ焼き大衆食堂+十和田" target="_blank">🥩 司バラ焼き大衆食堂（十和田牛五花）</a>
         </div>
       </div>
     </div>
 
     <!-- Day 4 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 4｜12月17日 (週四)：青森市區（廣田神社＋美術館）➔ 田澤湖溫泉</div>
-        <div class="day-stay">🏨 住宿：田澤湖高原／水澤溫泉區</div>
+    <div class="day-card" id="day-4" data-tags="pass">
+      <div class="day-header" onclick="toggleDay('day-4')">
+        <div class="day-header-left">
+          <div class="day-title">Day 4｜12月17日 (週四)：青森市區（廣田神社＋美術館）➔ 田澤湖溫泉</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 青森・田澤湖：-4°C – 2°C（內陸盆地嚴寒）</span>
+            <span class="day-stay pending">🏨 住宿：田澤湖高原／水澤溫泉區</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 11:06</span>乘<strong>已預約之 09:30 青森屋接駁專車</strong>至三澤站 ➔ 轉乘約 09:50「青森鐵道（JR Pass 包埋）」返回「JR 青森站」，先將大喼鎖入車站儲物櫃。</li>
-          <li><span class="time-pill">11:15 – 12:30</span>步行約 12 分鐘（或的士 5 分鐘）參拜「廣田神社」求病厄除蘋果御守，並於青森魚菜中心食自選海鮮丼午餐。</li>
+          <li><span class="time-pill">11:15 – 12:30</span>步行約 12 分鐘（或的士 5 分鐘）參拜「廣田神社」求病厄除蘋果御守，並於「青森魚菜中心」食自選海鮮丼（のっけ丼）午餐。</li>
           <li><span class="time-pill">12:45 – 14:30</span>搭巴士或的士前往「青森縣立美術館」欣賞奈良美智巨型《青森犬》雪景（美術館距離新青森站僅 10 分鐘步程／5 分鐘的士）。</li>
           <li><span class="time-pill">14:50 – 17:30</span>取回行李由新青森站搭東北新幹線 Hayabusa 號至盛岡站（50 分鐘）➔ 同月台轉秋田新幹線 Komachi 號（35 分鐘）直達「田澤湖站」➔ 於站前 1 號巴士站搭羽後交通巴士（30 分鐘，自費）上「水澤溫泉／田澤湖高原溫泉」入住一泊二食旅館。</li>
         </ul>
+        <div class="btn-group-label">📍 景點與美食定位</div>
         <div class="btn-row">
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Hirota+Shrine+Aomori" target="_blank">📍 廣田神社</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=青森魚菜センター+本店" target="_blank">🍣 青森魚菜中心（自選海鮮丼）</a>
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Aomori+Museum+of+Art" target="_blank">📍 青森縣立美術館</a>
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Tazawako+Station" target="_blank">📍 田澤湖站</a>
         </div>
@@ -415,10 +607,16 @@
     </div>
 
     <!-- Day 5 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 5｜12月18日 (週五)：田澤湖一周線雪景 ➔ 角館武家屋敷 ➔ 盛岡</div>
-        <div class="day-stay">🏨 住宿：盛岡站前酒店</div>
+    <div class="day-card" id="day-5" data-tags="alert pass">
+      <div class="day-header" onclick="toggleDay('day-5')">
+        <div class="day-header-left">
+          <div class="day-title">Day 5｜12月18日 (週五)：田澤湖一周線雪景 ➔ 角館武家屋敷 ➔ 盛岡</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 田澤湖・角館・盛岡：-4°C – 2°C（湖畔風大・積雪深）</span>
+            <span class="day-stay pending">🏨 住宿：盛岡站前酒店</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
@@ -426,179 +624,321 @@
           <li><span class="time-pill">10:45 – 12:16</span>於田澤湖站前搭羽後交通<strong>「田澤湖一周線」</strong>環湖觀光巴士（全圈 ¥1,250）：<strong>11:15 抵達潟尻（金色辰子像）停留 20 分鐘</strong>拍照 ➔ <strong>11:45 抵達御座石神社停留 10 分鐘</strong> ➔ 12:16 準時返抵田澤湖站。</li>
           <li><span class="time-pill">13:11 – 13:24</span>田澤湖站搭秋田新幹線 Komachi 號（<strong>車程僅 13 分鐘</strong>！）直達「JR 角館站」，車站寄存行李後食佐藤養助「稻庭烏冬」或比內地雞親子丼。</li>
           <li><span class="time-pill">14:30 – 16:45</span>漫步白雪覆蓋之「角館武家屋敷通」（青柳家、石黑家黑板牆配白雪最具江戶冬日氛圍）。</li>
-          <li><span class="time-pill">17:15 – 18:05</span>角館站搭秋田新幹線 Komachi 號（約 50 分鐘）返抵「JR 盛岡站」過夜，晚上食盛岡冷麵或炭火燒肉（住盛岡站前可為翌朝南下會津若松慳返約 1.5 小時車程）。</li>
+          <li><span class="time-pill">17:15 – 18:05</span>角館站搭秋田新幹線 Komachi 號（約 50 分鐘）返抵「JR 盛岡站」過夜，晚上食盛岡名物冷麵＋前澤牛燒肉（住盛岡站前可為翌朝南下會津若松慳返約 1.5 小時車程）。</li>
         </ul>
         <div class="alert-box">
-          <strong>💳 付款提示：</strong>秋田縣「羽後交通巴士」<strong>不支援 Suica / ICOCA 等日本交通 IC 卡</strong>，上車請備妥日圓現金（千元紙鈔及零錢）或支援感應支付（Visa / Mastercard Contactless）之信用卡。
+          <strong>💳 付款與原車開走提醒：</strong>秋田縣「羽後交通巴士」<strong>不支援 Suica / ICOCA 等交通 IC 卡</strong>，上車請備妥日圓現金或感應式信用卡。另外「田澤湖一周線」巴士在辰子像前僅停 20 分鐘、御座石神社僅停 10 分鐘便原車開走，拍照請留意集合時間。
         </div>
+        <div class="btn-group-label">🚌 時刻表與美食定位</div>
         <div class="btn-row">
           <a class="mini-btn" href="https://ugokotsu.co.jp/wp-content/jikoku/latest/tazawa2026.pdf" target="_blank">🚌 田澤湖一周線時刻表</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Statue+of+Tatsuko+Tazawako" target="_blank">📍 田澤湖 金色辰子像</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=佐藤養助+角館店" target="_blank">🍜 佐藤養助 角館店（稻庭烏冬）</a>
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kakunodate+Bukeyashiki" target="_blank">📍 角館武家屋敷通</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ぴょんぴょん舎+盛岡駅前店" target="_blank">🥩 ぴょんぴょん舎 盛岡站前店（冷麵燒肉）</a>
         </div>
       </div>
     </div>
 
     <!-- Day 6 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 6｜12月19日 (週六)：盛岡 ➔ 新幹線南下會津若松（鶴城雪景・七日町）</div>
-        <div class="day-stay">🏨 住宿：會津若松站前／市區酒店</div>
+    <div class="day-card" id="day-6" data-tags="alert pass">
+      <div class="day-header" onclick="toggleDay('day-6')">
+        <div class="day-header-left">
+          <div class="day-title">Day 6｜12月19日 (週六)：盛岡 ➔ 新幹線南下會津若松（鶴城雪景・七日町）</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 會津若松：-3°C – 3°C（山區積雪・路面微滑）</span>
+            <span class="day-stay pending">🏨 住宿：會津若松站前／市區酒店</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 12:30</span>盛岡站搭東北新幹線 Hayabusa / Yamabiko 號南下至「郡山站」（約 1 小時 45 分鐘）➔ 同站轉乘 JR 磐越西線快速列車（約 1 小時 5 分鐘，JR Pass 全程包埋）直達「JR 會津若松站」。</li>
           <li><span class="time-pill">13:00 – 17:00</span>酒店寄存行李 ➔ 搭市區周遊巴士「ハイカラさん」遊覽白雪覆蓋之「鶴城（會津若松城）」及大正浪漫懷舊街道「七日町通」。</li>
-          <li><span class="time-pill">18:00 – 20:00</span>晚餐享用會津名物「醬汁豬排飯（ソースカツ丼）」及會津地酒，並於車站窗口購買翌日用之「大內宿共通割引きっぷ（¥2,200）」。</li>
+          <li><span class="time-pill">18:00 – 20:00</span>晚餐享用會津名物「醬汁豬排飯（ソースカツ丼）」或「輪箱飯（わっぱ飯）」及會津地酒，並於車站觀光案內所（駅たびデスク，只收現金）購買翌日用之<strong>「大內宿共通割引きっぷ（¥2,200）」</strong>。</li>
         </ul>
+        <div class="alert-box">
+          <strong>🎫 買套票防中伏提醒：</strong>「大內宿共通割引きっぷ（¥2,200）」嘅適用起點係「西若松站」而非「會津若松站」！翌日朝早由會津若松站入閘時，必須先喺售票機另購一張 <strong>「会津若松 ➔ 西若松（¥190）」紙本車票</strong>（湯野上溫泉站無 IC 卡讀卡機，切勿拍 Suica 入閘）。
+        </div>
+        <div class="btn-group-label">📍 景點與美食定位</div>
         <div class="btn-row">
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Tsuruga+Castle+Aizuwakamatsu" target="_blank">📍 會津若松 鶴城</a>
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Nanokamachi+Station" target="_blank">📍 七日町通</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=田季野+会津若松" target="_blank">🍱 料理旅館 田季野（會津輪箱飯）</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=とん亭+会津若松" target="_blank">🍛 とん亭（會津醬汁豬排飯）</a>
         </div>
       </div>
     </div>
 
     <!-- Day 7 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 7｜12月20日 (週日)：大內宿茅葺雪景（猿游號巴士）➔ 直落大宮</div>
-        <div class="day-stay">🏨 住宿：大宮站前酒店</div>
+    <div class="day-card" id="day-7" data-tags="alert pass">
+      <div class="day-header" onclick="toggleDay('day-7')">
+        <div class="day-header-left">
+          <div class="day-title">Day 7｜12月20日 (週日)：大內宿茅葺雪景（猿游號巴士）➔ 直落大宮</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 大內宿：-3°C – 3°C（厚積雪＋暗冰路滑）</span>
+            <span class="day-stay pending">🏨 住宿：大宮站前酒店</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
-          <li><span class="time-pill">08:45 – 09:30</span>會津若松站寄存行李 ➔ 搭私鐵「會津鐵道」（車程約 35 分鐘，JR Pass 唔包）抵達「湯野上溫泉站」（日本唯一茅葺屋頂車站）。</li>
+          <li><span class="time-pill">08:45 – 09:30</span>會津若松站寄存行李 ➔ 持「¥190 實體票＋大內宿共通割引きっぷ」搭私鐵「會津鐵道」（車程約 35 分鐘，JR Pass 唔包）抵達「湯野上溫泉站」（日本唯一茅葺屋頂車站）。</li>
           <li><span class="time-pill">09:45 / 10:30</span>出站正前方乘搭<strong>「猿游號（猿游号）」復古接駁巴士</strong>（車程 20 分鐘，<strong>冬季每日運行</strong>，10:05 或 10:50 抵達大內宿入口）。</li>
-          <li><span class="time-pill">10:15 – 12:30</span>登高台俯瞰江戶時代茅葺屋雪景聚落，中午品嚐招牌「高遠蕎麥麵（用整條大蔥代替筷子食麵）」。</li>
-          <li><span class="time-pill">12:35 / 13:55</span>於大內宿入口搭回程「猿游號」返湯野上溫泉站（12:55 或 14:15 到）➔ 轉會津鐵道返會津若松站取行李。</li>
+          <li><span class="time-pill">10:15 – 12:30</span>登高台俯瞰江戶時代茅葺屋雪景聚落，中午到百年茅屋「三澤屋」品嚐招牌「高遠蕎麥麵（用整條大蔥代替筷子食麵）」。</li>
+          <li><span class="time-pill">12:35 / 13:55</span>於大內宿入口搭回程「猿游號」返湯野上溫泉站（12:55 或 14:15 到）➔ 轉會津鐵道返會津若松站取行李（記得於湯野上溫泉站補買 ¥190 回程段車票）。</li>
           <li><span class="time-pill">15:15 – 18:15</span>會津若松站搭 JR 磐越西線至「郡山站」（約 1 小時 10 分鐘）➔ 同站轉東北新幹線 Yamabiko 號（約 1 小時 10 分鐘，JR Pass 包埋）直達埼玉「JR 大宮站」過夜。</li>
         </ul>
         <div class="alert-box">
-          <strong>🚌 猿游號冬季班次核實：</strong>廣田的士營運之「猿游號」冬季<strong>毎日運行</strong>（湯野上溫泉站開：09:45、10:30、11:30、12:15、13:35、14:55；大內宿回程開：10:05、10:50、11:50、12:35、13:55、15:15）。建議前一日 19:00 前網上優先留位，或請會津若松酒店代致電預約（0242-75-2321）。
+          <strong>🚌 猿游號冬季班次核實：</strong>廣田的士營運之「猿游號」冬季<strong>毎日運行</strong>（湯野上溫泉站開：09:45、10:30、11:30、12:15、13:35、14:55；大內宿回程開：10:05、10:50、11:50、12:35、13:55、15:15）。建議前一日 19:00 前網上優先留位，或請會津若松酒店代致電預約（0242-75-2321）。大內宿石板路積雪壓實後極易結暗冰，請慢行並緊握扶手登高台。
         </div>
+        <div class="btn-group-label">🚌 預約與美食定位</div>
         <div class="btn-row">
           <a class="mini-btn" href="http://london-taxi.jp/saruyu_reserve_2/" target="_blank">📝 預約大內宿猿游號</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Ouchi-juku" target="_blank">📍 大內宿地圖</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Ouchi-juku" target="_blank">📍 大內宿聚落</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=三澤屋+大内宿" target="_blank">🍜 大內宿 三澤屋（整條大蔥蕎麥麵）</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Omiya+Station+Saitama" target="_blank">📍 JR 大宮站</a>
         </div>
       </div>
     </div>
 
     <!-- Day 8 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 8｜12月21日 (週一)：大宮 55分鐘直達 越後湯澤（清酒博物館・溫泉街）</div>
-        <div class="day-stay">🏨 住宿：越後湯澤溫泉旅館</div>
+    <div class="day-card" id="day-8" data-tags="booked pass">
+      <div class="day-header" onclick="toggleDay('day-8')">
+        <div class="day-header-left">
+          <div class="day-title">Day 8｜12月21日 (週一)：大宮 55分鐘直達 越後湯澤（清酒博物館・入住雪之花）</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 越後湯澤：-2°C – 3°C（豪雪地帶・備防水雪靴）</span>
+            <span class="day-stay">✅ 已訂住宿：湯けむりの宿 雪の花（Yukinohana）</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
           <li><span class="time-pill">10:00 – 10:55</span>JR 大宮站搭上越新幹線 Toki 號（<strong>僅 55 分鐘</strong>，JR Pass 包埋）穿越清水隧道，一出隧道即見《雪國》銀白世界，抵達新潟「越後湯澤站」。</li>
-          <li><span class="time-pill">11:15 – 15:00</span>車站寄存行李 ➔ 逛車站內「CoCoLo 湯澤」食超巨型魚沼越光米「爆彈飯糰（雪ん洞）」、體驗「ぽんしゅ館」¥500 試飲 5 款新潟地酒，並於車站西口「雪國觀光舍」確認翌日清津峽集合位置。</li>
-          <li><span class="time-pill">15:30 – 21:00</span>漫步越後湯澤溫泉街，入住溫泉旅館浸弱鹼性美肌溫泉並享用新潟山海會席晚餐。</li>
+          <li><span class="time-pill">11:15 – 14:45</span>先步行 3 分鐘到「雪の花」寄存大喼（或鎖車站儲物櫃）➔ 逛車站內「CoCoLo 湯澤」食超巨型魚沼越光米「爆彈飯糰（雪ん洞）」、體驗「ぽんしゅ館」¥500 試飲 5 款新潟地酒，並順道確認西口外「雪國觀光舍」翌日集合點位置。</li>
+          <li><span class="time-pill">15:00 – 15:30</span><strong>準時前往「湯けむりの宿 雪の花」辦理入住</strong>（越後湯澤站西口步行約 3 分鐘平路），現場優先搶訂 <strong>17:30 第一輪晚餐時段</strong>及預約翌朝 <strong>07:30 最早早餐時段</strong>。</li>
+          <li><span class="time-pill">16:00 – 22:30</span>享用 6 樓 <strong>3 間免費私人貸切湯屋</strong>（免預約，見空燈指示牌即入內鎖門，浴後休息室有免費雪條／養樂多）、品嚐新潟會席晚餐，<strong>22:00</strong> 再落 2 樓食免費夜鳴拉麵（夜泣きそば）。</li>
         </ul>
+        <div class="alert-box green">
+          <strong>♨️ 雪之花實戰貼士：</strong>入館玄關需除鞋放入專屬鞋櫃並自行保管鎖匙；6 樓三間私人貸切湯屋（檜木／陶器／岩風呂）24 小時開放且免額外收費，透過房內電視即可查看邊間亮空燈。
+        </div>
+        <div class="btn-group-label">♨️ 已訂旅館與站內美食定位</div>
         <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Echigo-Yuzawa+Station" target="_blank">📍 越後湯澤站地圖</a>
+          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=湯けむりの宿+雪の花+越後湯沢" target="_blank">♨️ 湯けむりの宿 雪の花（西口步行3分）</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=雪ん洞+越後湯沢駅" target="_blank">🍙 爆彈飯糰 雪ん洞（站內 CoCoLo）</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ぽんしゅ館+越後湯沢驛店" target="_blank">🍶 越後清酒博物館 ぽんしゅ館</a>
         </div>
       </div>
     </div>
 
     <!-- Day 9 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 9｜12月22日 (週二)：清津峽直通觀光巴士 ➔ 輕井澤 Outlet 聖誕點燈</div>
-        <div class="day-stay">🏨 住宿：輕井澤酒店</div>
+    <div class="day-card" id="day-9" data-tags="alert pass">
+      <div class="day-header" onclick="toggleDay('day-9')">
+        <div class="day-header-left">
+          <div class="day-title">Day 9｜12月22日 (週二)：雪之花 09:15 退房寄存 ➔ 清津峽直通巴士 ➔ 輕井澤</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 清津峽・輕井澤：-4°C – 4°C（隧道濕滑・Outlet 風大）</span>
+            <span class="day-stay pending">🏨 住宿：輕井澤酒店</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
-          <li><span class="time-pill">09:30 – 09:40</span>退房並將大喼寄存於越後湯澤站／酒店，<strong>最遲於出發前 10 分鐘（09:40）</strong>前往越後湯澤站西口「雪國觀光舍」櫃檯報到領取套票。</li>
-          <li><span class="time-pill">09:50 – 12:30</span>乘搭<strong>雪國觀光舍「湯澤 ⇄ 清津峽直通 Tour Bus（第 1 便）」</strong>（09:50 開 ➔ 10:20 直達清津峽第 1 駐車場），步行數分鐘入「清津峽溪谷隧道（Tunnel of Light）」拍攝雪景水鏡倒影；<strong>12:00 準時於停車場搭回程巴士 ➔ 12:30 返抵越後湯澤站西口</strong>。</li>
-          <li><span class="time-pill">12:40 – 14:15</span>越後湯澤站食午飯（推薦中野屋へぎそば蕎麥麵）及取回行李。</li>
+          <li><span class="time-pill">07:30 – 09:15</span>於雪之花 2 樓享用和食膳早餐 ➔ <strong>09:15 辦理退房並於 1 樓前台免費寄存大喼</strong>，輕裝步行 3 分鐘平路前往越後湯澤站西口外「雪國觀光舍」。</li>
+          <li><span class="time-pill">09:40 – 12:30</span><strong>最遲 09:40 前於「雪國觀光舍」報到領票</strong> ➔ 搭<strong>09:50 直通 Tour Bus（第 1 便）</strong>（10:20 直達清津峽第 1 駐車場），步行入「清津峽溪谷隧道」拍攝雪景水鏡倒影；<strong>12:00 準時於停車場搭回程巴士 ➔ 12:30 返抵越後湯澤站西口</strong>。</li>
+          <li><span class="time-pill">12:40 – 14:15</span>越後湯澤站前食名物「中野屋 へぎそば（布海苔蕎麥麵）」，再行返雪之花取回大喼入站。</li>
           <li><span class="time-pill">14:30 – 15:30</span>越後湯澤站搭上越新幹線至「高崎站」（25 分鐘）➔ 同站轉北陸新幹線（15 分鐘）直達「JR 輕井澤站」（<strong>全程僅約 50 分鐘</strong>，JR Pass 包埋）。</li>
-          <li><span class="time-pill">16:00 – 20:30</span>入住輕井澤酒店 ➔ 逛「輕井澤王子購物廣場 Outlet」血拼及欣賞冬季聖誕燈飾夜景。</li>
+          <li><span class="time-pill">16:00 – 20:30</span>入住輕井澤酒店 ➔ 逛南口「輕井澤王子購物廣場 Outlet」血拼及欣賞冬季聖誕燈飾夜景。</li>
         </ul>
         <div class="alert-box">
-          <strong>🚌 清津峽巴士核實：</strong>雪國觀光舍直通 Tour Bus（含入坑券成人 ¥5,400）<strong>12月22日（週二）正常運行</strong>（逢週三休息），有 <strong>09:50（12:30 返）</strong> 及 <strong>11:10（13:45 返）</strong> 兩班。切勿改搭一般路線巴士（只停國道入口，冬季行 30 分鐘雪路極危險且無的士）。
+          <strong>🚌 清津峽巴士與入坑提醒：</strong>雪國觀光舍直通 Tour Bus <strong>12月22日（週二）正常運行</strong>（逢週三定休），必須於 <strong>09:40 前報到</strong>。隧道內部地面有融雪水漬且穿堂風極冷，拍照時注意防滑；切勿改搭一般路線巴士（只停國道入口，冬季行 30 分鐘雪路極危險）。
         </div>
+        <div class="btn-group-label">🚌 報到點、景點與美食定位</div>
         <div class="btn-row">
-          <a class="mini-btn" href="https://select-type.com/rsv/?id=tGxQklTCfGU" target="_blank">🎫 預約清津峽直通巴士</a>
+          <a class="mini-btn" href="https://select-type.com/rsv/?id=tGxQklTCfGU" target="_blank">🎫 清津峽巴士預約網（切換日文版）</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=雪国観光舎+越後湯沢" target="_blank">📍 報到點：雪國觀光舍（西口）</a>
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kiyotsu+Gorge+Tunnel" target="_blank">📍 清津峽溪谷隧道</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Karuizawa+Prince+Shopping+Plaza" target="_blank">📍 輕井澤 Outlet</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=湯沢庵+or+越後十日町小嶋屋+越後湯沢" target="_blank">🍜 越後湯澤 へぎそば蕎麥麵</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Karuizawa+Prince+Shopping+Plaza" target="_blank">📍 輕井澤王子 Outlet</a>
         </div>
       </div>
     </div>
 
     <!-- Day 10 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 10｜12月23日 (週三)：輕井澤晨間雪景 ➔ 東京上野（JR Pass 最後一日）</div>
-        <div class="day-stay">🏨 住宿：已訂東京上野酒店（第 1 晚）</div>
+    <div class="day-card" id="day-10" data-tags="booked pass">
+      <div class="day-header" onclick="toggleDay('day-10')">
+        <div class="day-header-left">
+          <div class="day-title">Day 10｜12月23日 (週三)：輕井澤晨間雪景 ➔ 東京上野（JR Pass 最後一日）</div>
+          <div class="day-meta">
+            <span class="weather-pill">❄️ 輕井澤 ➔ 東京：3°C – 12°C（晴朗乾燥・室內暖氣強）</span>
+            <span class="day-stay">✅ 已訂住宿：東京上野酒店（連住第 1 晚）</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
-          <li><span class="time-pill">09:30 – 12:30</span>漫步「雲場池」冬季雪景倒影、逛「舊輕井澤銀座通」歎澤村麵包咖啡與果醬手信（若往中輕井澤「高原教堂／榆樹街小鎮」，信濃鐵道車程 4 分鐘 ¥260，JR Pass 唔包，拍 Suica 即可）。</li>
+          <li><span class="time-pill">09:30 – 12:30</span>漫步「雲場池」冬季雪景倒影、逛「舊輕井澤銀座通」歎<strong>澤村麵包（Bakery & Restaurant Sawamura）</strong>早午餐與果醬手信（若往中輕井澤「高原教堂／榆樹街小鎮」，信濃鐵道車程 4 分鐘 ¥260，JR Pass 唔包，拍 Suica 即可）。</li>
           <li><span class="time-pill">13:30 – 14:40</span><strong>（10 日 JR East Pass 最後一日）</strong>輕井澤站搭北陸新幹線（約 1 小時 5 分鐘，JR Pass 包埋）直達「JR 上野站」。</li>
           <li><span class="time-pill">15:00 – 21:00</span>入住已預訂之東京上野酒店 ➔ 逛阿美橫丁、御徒町食炭火燒肉或居酒屋。</li>
         </ul>
+        <div class="btn-group-label">📍 景點與美食定位</div>
         <div class="btn-row">
           <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kumoba+Pond+Karuizawa" target="_blank">📍 雲場池</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Ueno+Station+Tokyo" target="_blank">📍 東京上野站</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ベーカリー＆レストラン+沢村+旧軽井沢" target="_blank">🥐 澤村麵包 Sawamura 舊輕井澤</a>
+          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Ueno+Station+Tokyo" target="_blank">📍 東京上野站</a>
+          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=Ameyoko+Shopping+District+Ueno" target="_blank">🍢 上野阿美橫丁美食街</a>
         </div>
       </div>
     </div>
 
     <!-- Day 11 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 11｜12月24日 (週四・平安夜)：東京聖誕燈飾・銀座／六本木</div>
-        <div class="day-stay">🏨 住宿：已訂東京上野酒店（第 2 晚）</div>
+    <div class="day-card" id="day-11" data-tags="booked">
+      <div class="day-header" onclick="toggleDay('day-11')">
+        <div class="day-header-left">
+          <div class="day-title">Day 11｜12月24日 (週四・平安夜)：東京聖誕燈飾・銀座／六本木</div>
+          <div class="day-meta">
+            <span class="weather-pill">☀️ 東京：3°C – 12°C（晴朗乾爽・洋蔥式穿法）</span>
+            <span class="day-stay">✅ 已訂住宿：東京上野酒店（連住第 2 晚）</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
           <li><span class="time-pill">10:30 – 16:30</span>由上野搭東京地鐵銀座線（12 分鐘，拍 Suica）至銀座／日本橋商圈自由購物、歎精品咖啡與午餐（或往澀谷 Shibuya Sky／表參道）。</li>
           <li><span class="time-pill">17:00 – 21:30</span><strong>平安夜重頭戲：</strong>先漫步「丸之內仲通」香檳金聖誕燈飾，再轉往「六本木新城櫸坂通（Keyakizaka）」欣賞銀白聖誕燈海與東京鐵塔同框夜景（回程可搭地鐵日比谷線由六本木站一程直達上野站，約 28 分鐘）。</li>
         </ul>
+        <div class="btn-group-label">🎄 平安夜燈飾定位</div>
         <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Marunouchi+Naka-dori+Tokyo" target="_blank">📍 丸之內仲通</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Roppongi+Hills+Keyakizaka" target="_blank">📍 六本木櫸坂通</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Ginza+Six+Tokyo" target="_blank">🛍️ 銀座商圈</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Marunouchi+Naka-dori+Tokyo" target="_blank">✨ 丸之內仲通燈飾</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Roppongi+Hills+Keyakizaka" target="_blank">🎄 六本木櫸坂通（東京鐵塔夜景）</a>
         </div>
       </div>
     </div>
 
     <!-- Day 12 -->
-    <div class="day-card">
-      <div class="day-header">
-        <div class="day-title">Day 12｜12月25日 (週五・聖誕節)：上野最後衝刺 ➔ 成田 T3 退稅返港</div>
-        <div class="day-stay">🏠 23:45 返抵香港國際機場 T1</div>
+    <div class="day-card" id="day-12" data-tags="alert">
+      <div class="day-header" onclick="toggleDay('day-12')">
+        <div class="day-header-left">
+          <div class="day-title">Day 12｜12月25日 (週五・聖誕節)：上野最後衝刺 ➔ 成田 T3 退稅返港</div>
+          <div class="day-meta">
+            <span class="weather-pill">☀️ 東京 ➔ ✈️ 香港：3°C – 12°C</span>
+            <span class="day-stay">🏠 23:45 返抵香港國際機場 T1</span>
+          </div>
+        </div>
+        <span class="chevron">▼ 展開/收合</span>
       </div>
       <div class="day-body">
         <ul class="timeline">
-          <li><span class="time-pill">10:30 – 15:15</span>退房寄存行李於上野酒店 ➔ 於阿美橫丁、多慶屋、Parco_ya 作最後手信藥妝衝刺及食午餐（按同一張收據分袋裝好戰利品）。</li>
+          <li><span class="time-pill">10:30 – 15:15</span>退房寄存行李於上野酒店 ➔ 於阿美橫丁、多慶屋、Parco_ya 作最後手信藥妝衝刺及食午餐（按同一張收據分袋裝好戰利品，切勿於日本境內拆封消耗品）。</li>
           <li><span class="time-pill">15:30 – 17:00</span>返酒店取行李 ➔ 前往「京成上野站」乘<strong>16:00 開出之全車指定席「Skyliner」</strong>（車程 41 分鐘，¥2,580，16:41 抵達成田機場第 2・第 3 候機樓站），步行有蓋通道 15 分鐘抵達 T3。</li>
-          <li><span class="time-pill">17:05 – 18:15</span><strong>先過 T3 2樓海關自助退稅機台掃護照 ➔ 再去 Jetstar 櫃位辦理行李寄艙及登機</strong>。</li>
+          <li><span class="time-pill">17:05 – 18:15</span><strong>先過 T3 2樓海關自助退稅機台掃護照（或於指定 Wi-Fi 區用 Visit Japan Web 確認）➔ 顯示綠燈後再去 Jetstar 櫃位寄艙</strong>。</li>
           <li><span class="time-pill">19:30 – 23:45</span>乘搭 Jetstar GK027 起飛返港，23:45 返抵香港 T1。</li>
         </ul>
         <div class="alert-box red">
-          <strong>🚨 機場生死順序：</strong>2026年11月起日本已改行「先付後退」新制，<strong>千萬唔好一到 T3 就去捷星寄大喼</strong>！必須推齊所有免稅戰利品先去 T3 2樓海關自助機台嘟護照，螢幕顯示「綠燈」先去寄艙（若中「紅燈」須即場開箱給海關核對）。
+          <strong>🚨 機場生死順序：</strong>2026年11月起日本已改行「先付後退（リファンド方式）」新制，<strong>千萬唔好一到 T3 就去捷星寄大喼</strong>！必須推齊所有免稅戰利品先去 T3 2樓海關自助機台嘟護照，螢幕顯示「GREEN」先去寄艙（若中「RED」須即場帶齊貨品到旁邊海關櫃檯開箱核對；若大喼已寄艙會無法取出驗貨而喪失整筆退稅）。
+        </div>
+        <div class="btn-group-label">🛍️ 最後購物與機場交通定位</div>
+        <div class="btn-row">
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Takeya+Okachimachi+Ueno" target="_blank">🛒 多慶屋 御徒町店</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Keisei+Ueno+Station" target="_blank">🚄 京成上野站（Skyliner）</a>
+          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+3" target="_blank">✈️ 成田機場第 3 航廈</a>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- 12月中旬天氣與雪地裝備速查 -->
+  <section id="sec-weather">
+    <div class="sec-header">
+      <div class="sec-title">❄️ 12月中旬（12/14–12/25）各地氣溫與雪地裝備速查</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>地區與行程日</th>
+            <th>12月中旬平均氣溫</th>
+            <th>天氣與路面實況</th>
+            <th>穿衣與防滑裝備建議</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>仙台</strong>（Day 1）</td>
+            <td>1°C – 8°C</td>
+            <td>乾冷多晴，市區較少深積雪</td>
+            <td>防風羽絨＋發熱內衣，一般運動鞋或短靴即可</td>
+          </tr>
+          <tr>
+            <td><strong>青森・八甲田・三澤</strong>（Day 2–4）</td>
+            <td>-3°C – 3°C（山頂 -10°C）</td>
+            <td>降雪頻繁，早晚路面易結薄冰</td>
+            <td><strong>高筒防水防滑雪靴</strong>、冷帽（遮耳）、防水手套、暖包</td>
+          </tr>
+          <tr>
+            <td><strong>田澤湖・角館・盛岡</strong>（Day 4–5）</td>
+            <td>-4°C – 2°C</td>
+            <td>內陸盆地體感極寒，積雪深厚</td>
+            <td>深紋防滑雪靴（可備簡易套鞋式冰爪）、防風頸巾</td>
+          </tr>
+          <tr>
+            <td><strong>會津若松・大內宿</strong>（Day 6–7）</td>
+            <td>-3°C – 3°C</td>
+            <td>大內宿茅屋街積雪壓實後多暗冰</td>
+            <td>步幅要細、重心微向前傾防滑倒，背囊取代手提袋</td>
+          </tr>
+          <tr>
+            <td><strong>越後湯澤・清津峽</strong>（Day 8–9）</td>
+            <td>-2°C – 3°C</td>
+            <td>日本著名豪雪區，清津峽隧道地面濕滑</td>
+            <td><strong>必須著防水雪靴</strong>（波鞋入雪地極易濕透結冰）</td>
+          </tr>
+          <tr>
+            <td><strong>輕井澤</strong>（Day 9–10）</td>
+            <td>-4°C – 4°C</td>
+            <td>海拔約 1,000 米晴冷乾燥，日落急凍</td>
+            <td>Outlet 戶外區域空曠風大，傍晚務必加穿防風外層</td>
+          </tr>
+          <tr>
+            <td><strong>東京上野</strong>（Day 10–12）</td>
+            <td>3°C – 12°C</td>
+            <td>晴朗乾燥，地鐵與商場暖氣極強</td>
+            <td><strong>洋蔥式穿法</strong>（內搭透氣長袖＋易穿脫羽絨外套）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <!-- 2026退稅新制重點 -->
   <section id="sec-tax">
-    <div class="sec-title">🧾 2026年11月新制日本退稅 3 步實戰速查</div>
+    <div class="sec-header">
+      <div class="sec-title">🧾 2026年11月新制日本退稅「リファンド方式」3 步實戰速查</div>
+    </div>
     <div class="grid-2">
       <div class="card">
         <h3>1️⃣ 舖頭買嘢（同店同日未稅滿 ¥5,000）</h3>
         <ul class="info-list">
-          <li><strong>先付含稅價</strong>：出示護照正本（或 VJW 免稅 QR Code）以含稅全額付款。</li>
-          <li><strong>即場綁定收款</strong>：埋單後即場掃收據／櫃檯 QR Code 綁定信用卡退稅（英文名須與護照一致）。</li>
-          <li><strong>一單連坐制</strong>：藥妝零食無密封袋，但<strong>離境前嚴禁拆封</strong>；同一張單少一件貨會令整張單喪失退稅資格（即食零食請分開另一張單埋單）。</li>
+          <li><strong>先付含稅全額</strong>：出示護照正本（或 Visit Japan Web 免稅 QR Code）以含稅價付款。</li>
+          <li><strong>即場綁定收款方式</strong>：埋單後即場掃收據／櫃檯 QR Code 綁定信用卡或電子支付收退款（英文名須與護照一致）。</li>
+          <li><strong>取消密封袋但嚴禁拆封</strong>：2026年11月起廢除特殊密封膠袋，但藥妝零食<strong>離境前依然嚴禁於日本境內拆封或食用</strong>。</li>
+          <li><strong>一單連坐制</strong>：同一張收據少一件貨會令整張單喪失退稅資格，即食零食飲品請分開另一張單埋單。</li>
         </ul>
       </div>
       <div class="card">
-        <h3>2️⃣ 成田 T3 機場離境（先嘟機・後寄艙）</h3>
+        <h3>2️⃣ 成田 T3 機場離境（先海關確認・後寄艙）</h3>
         <ul class="info-list">
-          <li><strong>步驟 A</strong>：去捷星櫃位寄艙前，帶齊所有免稅品到 T3 2樓「税関キオスク」掃護照（每人各自掃自己護照）。</li>
-          <li><strong>步驟 B（綠燈）</strong>：無須驗貨，直接去捷星寄艙，1–4 星期自動退回信用卡。</li>
-          <li><strong>步驟 C（紅燈）</strong>：抽中實物查驗，立即帶戰利品到旁邊海關櫃檯開箱核對，確認後先去寄艙。</li>
+          <li><strong>步驟 A（寄艙前必做）</strong>：去捷星櫃位寄艙前，推齊所有免稅戰利品到 T3 2樓「税関キオスク」掃護照（亦可於安檢前指定 Wi-Fi 區用 Visit Japan Web 線上確認）。</li>
+          <li><strong>步驟 B（顯示 GREEN）</strong>：無須驗貨，直接去捷星櫃位寄艙，稅款將於數星期內自動退回綁定帳戶。</li>
+          <li><strong>步驟 C（顯示 RED）</strong>：抽中實物查驗，立即帶齊所有免稅品到旁邊海關櫃檯開箱核對，職員確認後先去寄艙。</li>
         </ul>
       </div>
     </div>
@@ -606,32 +946,152 @@
 
   <!-- 日文溝通指差卡 -->
   <section id="sec-jp">
-    <div class="sec-title">🗣️ 日本現場溝通指差卡（直接向店員／前台展示）</div>
+    <div class="sec-header">
+      <div class="sec-title">🗣️ 日本現場日文指差放大卡（按「放大展示」可全螢幕畀職員睇）</div>
+    </div>
+
     <div class="jp-card">
-      <div class="jp-label">📍 Day 6 請會津若松酒店代打電話預約大內宿「猿游號」巴士</div>
+      <div class="jp-top">
+        <div class="jp-label">📍 Day 6 請會津若松酒店代打電話預約大內宿「猿游號」巴士</div>
+        <div class="jp-actions">
+          <button class="jp-btn" onclick="openJpModal(this)">🔍 全螢幕放大展示</button>
+          <button class="jp-btn" onclick="copyJp(this)">📋 複製日文</button>
+        </div>
+      </div>
       <div class="jp-text">すみません。明日の大内宿行きバス「猿游号（さるゆうごう）」の電話予約をお願いできますか？（広田タクシー：0242-75-2321）大人2名です。</div>
+      <div class="jp-zh">中文意思：唔好意思，可唔可以幫我打電話預約聽日去大內宿嘅巴士「猿游號」（廣田的士：0242-75-2321）？大人 2 位。</div>
     </div>
+
     <div class="jp-card">
-      <div class="jp-label">📍 Day 9 越後湯澤站西口「雪國觀光舍」報到領清津峽巴士套票</div>
+      <div class="jp-top">
+        <div class="jp-label">📍 Day 8–9「雪の花」辦理入住搶早晚用餐時段＋退房寄存大喼</div>
+        <div class="jp-actions">
+          <button class="jp-btn" onclick="openJpModal(this)">🔍 全螢幕放大展示</button>
+          <button class="jp-btn" onclick="copyJp(this)">📋 複製日文</button>
+        </div>
+      </div>
+      <div class="jp-text">明日の朝9時50分発の清津峡バスに乗るため、朝食は一番早い時間帯を希望します。また、チェックアウト後に大きなスーツケースを12時45分頃までフロントで預かっていただけますか？</div>
+      <div class="jp-zh">中文意思：因為聽朝要搭 09:50 去清津峽嘅巴士，早餐希望安排最早時段。另外退房後可唔可以將大喼寄存喺前台到大約 12:45？</div>
+    </div>
+
+    <div class="jp-card">
+      <div class="jp-top">
+        <div class="jp-label">📍 Day 9 越後湯澤站西口「雪國觀光舍」報到領清津峽巴士套票</div>
+        <div class="jp-actions">
+          <button class="jp-btn" onclick="openJpModal(this)">🔍 全螢幕放大展示</button>
+          <button class="jp-btn" onclick="copyJp(this)">📋 複製日文</button>
+        </div>
+      </div>
       <div class="jp-text">おはようございます。本日9時50分発の「清津峡ツアーバス」をネットで予約した者です。受付をお願いします。</div>
+      <div class="jp-zh">中文意思：早晨，我喺網上預約咗今日 09:50 出發嘅「清津峽 Tour Bus」，麻煩幫我辦理報到手續。</div>
     </div>
+
     <div class="jp-card">
-      <div class="jp-label">📍 輕井澤／銀座／上野購物：分開「退稅品」同「即食／即用物品」埋單</div>
+      <div class="jp-top">
+        <div class="jp-label">📍 輕井澤／銀座／上野購物：分開「退稅品」同「即食／即用物品」埋單</div>
+        <div class="jp-actions">
+          <button class="jp-btn" onclick="openJpModal(this)">🔍 全螢幕放大展示</button>
+          <button class="jp-btn" onclick="copyJp(this)">📋 複製日文</button>
+        </div>
+      </div>
       <div class="jp-text">免税手続きをお願いします。日本ですぐ使う（食べる）ものは、別のお会計に分けてください。</div>
+      <div class="jp-zh">中文意思：麻煩辦理免稅手續。喺日本即刻會用（或即刻食）嘅物品，請幫我分開另一張單結帳。</div>
     </div>
   </section>
 
 </div>
 
+<!-- 全螢幕放大 Modal -->
+<div class="modal-backdrop" id="jpModal" onclick="closeJpModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-tag" id="modalLabel"></div>
+    <div class="modal-jp" id="modalJpText"></div>
+    <div class="modal-zh" id="modalZhText"></div>
+    <button class="modal-close" onclick="document.getElementById('jpModal').classList.remove('open')">✕ 關閉大字卡</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">已複製日文句子！</div>
+
 <script>
-  function scrollToSec(id) {
+  // 導航捲動
+  function scrollToSec(id, btn) {
     const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-    if (event && event.target) event.target.classList.add('active');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
   }
+
+  // 總覽表點擊跳轉並自動展開該日卡片
+  function jumpToDay(dayId) {
+    const card = document.getElementById(dayId);
+    if (!card) return;
+    card.classList.remove('hidden', 'collapsed');
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // 單日展開 / 收合
+  function toggleDay(dayId) {
+    const card = document.getElementById(dayId);
+    if (card) card.classList.toggle('collapsed');
+  }
+
+  // 全部展開 / 全部收合
+  function toggleAllDays(collapse) {
+    document.querySelectorAll('.day-card').forEach(card => {
+      if (collapse) card.classList.add('collapsed');
+      else card.classList.remove('collapsed');
+    });
+  }
+
+  // 按條件篩選日子
+  function filterDays(tag, btn) {
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.day-card').forEach(card => {
+      const tags = card.getAttribute('data-tags') || '';
+      if (tag === 'all' || tags.includes(tag)) {
+        card.classList.remove('hidden', 'collapsed');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+
+  // 日文大字卡全螢幕放大
+  function openJpModal(btn) {
+    const card = btn.closest('.jp-card');
+    document.getElementById('modalLabel').textContent = card.querySelector('.jp-label').textContent;
+    document.getElementById('modalJpText').textContent = card.querySelector('.jp-text').textContent;
+    document.getElementById('modalZhText').textContent = card.querySelector('.jp-zh').textContent;
+    document.getElementById('jpModal').classList.add('open');
+  }
+  function closeJpModal(e) {
+    if (e.target.id === 'jpModal') document.getElementById('jpModal').classList.remove('open');
+  }
+
+  // 複製日文
+  function copyJp(btn) {
+    const text = btn.closest('.jp-card').querySelector('.jp-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+  }
+
+  // 本地儲存行前清單勾選狀態
+  document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
+    const key = 'jp2026_' + chk.dataset.key;
+    if (localStorage.getItem(key) === '1') {
+      chk.checked = true;
+      chk.closest('.chk-item').classList.add('done');
+    }
+    chk.addEventListener('change', () => {
+      localStorage.setItem(key, chk.checked ? '1' : '0');
+      chk.closest('.chk-item').classList.toggle('done', chk.checked);
+    });
+  });
 </script>
 </body>
 </html>
