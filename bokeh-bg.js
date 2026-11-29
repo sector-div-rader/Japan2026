@@ -1,4 +1,4 @@
-// 1. 立即套用深黑底色與卡片磨砂玻璃樣式（唔受外部模組載入影響）
+// 1. 立即套用深黑底色與卡片磨砂玻璃樣式
 function injectBaseStyles() {
   if (document.getElementById("bokeh-bg-style")) return;
   const style = document.createElement("style");
@@ -23,12 +23,20 @@ function injectBaseStyles() {
       pointer-events: none;
       display: block;
     }
-    /* 令行程主卡片與面板呈現半透明深色玻璃，讓背後金粉光斑與倒影透出 */
-    .card, .day-card, .event-card, .timeline-item, .glass-card,
-    section, article, [class*="card"], [class*="panel"], [class*="box"] {
-      background-color: rgba(11, 16, 28, 0.62) !important;
+    header {
+      background: rgba(8, 12, 24, 0.55) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card, .day-card, .focus-hero, .toolbar, .d-chip, .vault-item,
+    [class*="card"], [class*="panel"], [class*="box"] {
+      background-color: rgba(11, 16, 28, 0.56) !important;
+      background-image: none !important;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
+    }
+    .day-header {
+      background: rgba(15, 23, 42, 0.64) !important;
     }
   `;
   document.head.appendChild(style);
@@ -121,7 +129,7 @@ function createFloorTextures(THREE, size = 256) {
   return { normalMap, metalnessMap };
 }
 
-async function initWebGPUBokeh(canvas) {
+async function initWebGPUBokeh(canvas, onRuntimeFail) {
   const [THREE, TSL, bloomMod] = await Promise.all([
     import("three/webgpu"),
     import("three/tsl"),
@@ -143,7 +151,7 @@ async function initWebGPUBokeh(canvas) {
       this.resolution = 0.45;
 
       this.u = {
-        mirror: uniform(0.34),
+        mirror: uniform(0.36),
         rough: uniform(0.14),
         deep: uniform(0.12),
         bump: uniform(0.5),
@@ -170,7 +178,6 @@ async function initWebGPUBokeh(canvas) {
         return fract(sin(q).mul(43758.5453)).sub(0.5);
       });
 
-      // 使用 MeshBasicNodeMaterial 確保預設頂點變換正常編譯
       const material = new THREE.MeshBasicNodeMaterial();
       material.transparent = true;
       material.blending = THREE.CustomBlending;
@@ -280,7 +287,7 @@ async function initWebGPUBokeh(canvas) {
         aperture: uniform(0.015),
         bokeh: uniform(0.5),
         halo: uniform(0.5),
-        brightness: uniform(2.9)
+        brightness: uniform(3.1)
       };
 
       this.pos = new Float32Array(max * 3);
@@ -329,7 +336,7 @@ async function initWebGPUBokeh(canvas) {
       const vState = varying(aState, "vState");
 
       material.vertexNode = Fn(() => {
-        const vp = modelViewMatrix.mul(vec4(aPos, 1));
+        const vp = modelViewMatrix.mul(vec4(aPos, 1)).toVar();
         const depth = vp.z.negate().max(0.2);
         const r0 = aState.y;
         const coc = depth.sub(this.u.focus).abs().div(depth).mul(this.u.aperture).mul(420);
@@ -535,6 +542,10 @@ async function initWebGPUBokeh(canvas) {
     emitter.update(0.016, focus);
   }
 
+  // 立即執行首幀渲染測試，確保著色器成功編譯才繼續
+  reflection.render();
+  pipeline.render();
+
   const raycaster = new THREE.Raycaster();
   const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -2.1);
   const pointerNdc = new THREE.Vector2();
@@ -599,41 +610,53 @@ async function initWebGPUBokeh(canvas) {
 
   let prevTime = performance.now();
   let simTime = 3.0;
+  let failed = false;
 
   renderer.setAnimationLoop((now) => {
-    const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) * 0.001));
-    prevTime = now;
-    simTime += dt;
+    if (failed) return;
+    try {
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) * 0.001));
+      prevTime = now;
+      simTime += dt;
 
-    const portrait = window.innerHeight > window.innerWidth;
-    const baseZ = portrait ? 25.5 : 29.5;
-    const baseY = portrait ? 15.8 : 18.5;
-    camera.position.x = Math.sin(simTime * 0.28) * (portrait ? 2.2 : 3.5);
-    camera.position.y = baseY + Math.sin(simTime * 0.37) * 2.2;
-    camera.position.z = baseZ + Math.cos(simTime * 0.31) * 4.2;
-    camera.lookAt(lookTarget);
+      const portrait = window.innerHeight > window.innerWidth;
+      const baseZ = portrait ? 25.5 : 29.5;
+      const baseY = portrait ? 15.8 : 18.5;
+      camera.position.x = Math.sin(simTime * 0.28) * (portrait ? 2.2 : 3.5);
+      camera.position.y = baseY + Math.sin(simTime * 0.37) * 2.2;
+      camera.position.z = baseZ + Math.cos(simTime * 0.31) * 4.2;
+      camera.lookAt(lookTarget);
 
-    if (now > pointerActiveUntil) {
-      const spanX = portrait ? 5.6 : 8.5;
-      const spanZ = portrait ? 4.8 : 6.0;
-      const tx = Math.sin(simTime * 0.65) * spanX;
-      const tz = Math.sin(simTime * 1.3) * spanZ;
-      emitter.origin.x += (tx - emitter.origin.x) * Math.min(1, dt * 3.5);
-      emitter.origin.z += (tz - emitter.origin.z) * Math.min(1, dt * 3.5);
-      emitter.origin.y = 2.0 + Math.sin(simTime * 1.1) * 0.25;
+      if (now > pointerActiveUntil) {
+        const spanX = portrait ? 5.6 : 8.5;
+        const spanZ = portrait ? 4.8 : 6.0;
+        const tx = Math.sin(simTime * 0.65) * spanX;
+        const tz = Math.sin(simTime * 1.3) * spanZ;
+        emitter.origin.x += (tx - emitter.origin.x) * Math.min(1, dt * 3.5);
+        emitter.origin.z += (tz - emitter.origin.z) * Math.min(1, dt * 3.5);
+        emitter.origin.y = 2.0 + Math.sin(simTime * 1.1) * 0.25;
+      }
+
+      const targetFocus = camera.position.distanceTo(emitter.origin);
+      focus += (targetFocus - focus) * Math.min(1, 6 * dt);
+
+      emitter.update(dt, focus);
+      reflection.render();
+      pipeline.render();
+    } catch (e) {
+      failed = true;
+      renderer.setAnimationLoop(null);
+      if (onRuntimeFail) onRuntimeFail(e);
     }
-
-    const targetFocus = camera.position.distanceTo(emitter.origin);
-    focus += (targetFocus - focus) * Math.min(1, 6 * dt);
-
-    emitter.update(dt, focus);
-    reflection.render();
-    pipeline.render();
   });
 }
 
-// 自動後備保護：萬一 index.html 嘅 importmap 順序唔啱，自動啟動高密度 3D 散景保護網，唔會出現黑屏
-function initFallbackBokeh(canvas) {
+// 升級版高擬真 3D 散景＋地面波紋倒影後備引擎（任何裝置 100% 順暢顯示）
+function initFallbackBokeh(oldCanvas) {
+  const canvas = document.createElement("canvas");
+  canvas.id = "bokeh-webgpu-canvas";
+  oldCanvas.replaceWith(canvas);
+
   const ctx = canvas.getContext("2d");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let w = 0, h = 0;
@@ -648,58 +671,130 @@ function initFallbackBokeh(canvas) {
   window.addEventListener("resize", resize);
 
   const colors = [[255, 42, 109], [255, 158, 61], [255, 242, 117], [79, 216, 255]];
-  const pts = Array.from({ length: 1400 }, () => ({
-    x: (Math.random() - 0.5) * 22,
-    y: Math.random() * 8,
-    z: (Math.random() - 0.5) * 22,
-    vx: (Math.random() - 0.5) * 3.5,
-    vy: 1 + Math.random() * 4.5,
-    vz: (Math.random() - 0.5) * 3.5,
+  const max = 950;
+  const pts = Array.from({ length: max }, () => ({
+    x: (Math.random() - 0.5) * 14,
+    y: Math.random() * 6,
+    z: (Math.random() - 0.5) * 14,
+    vx: (Math.random() - 0.5) * 3.2,
+    vy: 1.5 + Math.random() * 4.5,
+    vz: (Math.random() - 0.5) * 3.2,
+    life: 1.5 + Math.random() * 4.5,
+    age: Math.random() * 4.5,
     c: colors[(Math.random() * 4) | 0],
     seed: Math.random() * 6.28
   }));
+
+  function spawnOne(p, ox, oy, oz, boost = 1) {
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(1 - Math.random() * 0.42);
+    const sp = (2.4 + Math.random() * 3.4) * boost;
+    p.x = ox + (Math.random() - 0.5) * 0.15;
+    p.y = oy + (Math.random() - 0.5) * 0.15;
+    p.z = oz + (Math.random() - 0.5) * 0.15;
+    p.vx = Math.sin(phi) * Math.cos(theta) * sp;
+    p.vy = (0.45 + Math.cos(phi) * 0.85) * sp;
+    p.vz = Math.sin(phi) * Math.sin(theta) * sp;
+    p.age = 0;
+    p.life = 1.8 + Math.random() * 4.5;
+  }
+
+  let burstQueue = 0;
+  let burstX = 0, burstZ = 0;
+  window.addEventListener("pointerup", (e) => {
+    burstX = ((e.clientX / Math.max(1, w)) - 0.5) * 10;
+    burstZ = ((e.clientY / Math.max(1, h)) - 0.5) * 8;
+    burstQueue = 180;
+  }, { passive: true });
 
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) * 0.001);
     last = now;
+    const t = now * 0.001;
+
     ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "rgba(0,0,0,0.32)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
     ctx.fillRect(0, 0, w, h);
     ctx.globalCompositeOperation = "lighter";
 
-    const focusZ = 24 + Math.sin(now * 0.0005) * 4;
-    for (const p of pts) {
-      p.vy -= 7.5 * dt;
+    const ex = Math.sin(t * 0.65) * 4.8;
+    const ey = 2.0 + Math.sin(t * 1.1) * 0.25;
+    const ez = Math.sin(t * 1.3) * 4.2;
+    const camZ = 24 + Math.cos(t * 0.31) * 3.5;
+    const focusDist = camZ - ez;
+    const floorY = h * 0.64;
+
+    for (let i = 0; i < max; i++) {
+      const p = pts[i];
+      p.age += dt;
+      if (p.age >= p.life) {
+        if (burstQueue > 0) {
+          burstQueue--;
+          spawnOne(p, burstX, 2.0, burstZ, 1.45);
+        } else {
+          spawnOne(p, ex, ey, ez, 1);
+        }
+      }
+
+      p.vy -= 8.2 * dt;
+      p.vx *= 0.992;
+      p.vz *= 0.992;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.z += p.vz * dt;
+
       if (p.y < 0) {
-        p.y = 0;
-        p.vy = Math.abs(p.vy) * 0.65;
+        p.y = -p.y * 0.6;
+        p.vy = Math.abs(p.vy) * 0.6;
+        p.vx *= 0.95;
+        p.vz *= 0.95;
       }
-      if (Math.hypot(p.x, p.z) > 12) {
-        p.x = (Math.random() - 0.5) * 4;
-        p.y = 1.5 + Math.random() * 2;
-        p.z = (Math.random() - 0.5) * 4;
-        p.vy = 2 + Math.random() * 4;
-      }
-      const depth = 25 + p.z;
+
+      const depth = camZ - p.z;
       if (depth <= 2) continue;
-      const scale = 520 / depth;
-      const sx = w * 0.5 + p.x * scale;
-      const sy = h * 0.62 - p.y * scale;
-      const coc = Math.min(34, Math.abs(depth - focusZ) * 1.6 + 1.5);
-      const alpha = Math.min(0.85, (18 / (coc * coc + 6)) * (0.6 + 0.4 * Math.sin(now * 0.008 + p.seed)));
+
+      const fovScale = (Math.min(w, h) * 1.25) / depth;
+      const sx = w * 0.5 + p.x * fovScale;
+      const sy = floorY - p.y * fovScale;
+
+      const u = p.age / p.life;
+      const env = Math.min(1, u * 14) * (1 - u * u);
+      const twinkle = 0.6 + 0.4 * Math.sin(t * 8.5 + p.seed * 6.28);
+      const coc = clampVal(Math.abs(depth - focusDist) * 1.45 + 1.4, 1.4, 28);
+      const energy = (22 / (coc * coc + 8)) * env * twinkle;
+      if (energy < 0.015) continue;
+
       const [r, g, b] = p.c;
+      const a = Math.min(0.9, energy);
+
+      // 實體光斑（含真實鏡頭光圈外亮環）
       const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, coc);
-      grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
-      grad.addColorStop(0.7, `rgba(${r},${g},${b},${alpha * 0.45})`);
+      grad.addColorStop(0, `rgba(${r},${g},${b},${a * 0.85})`);
+      grad.addColorStop(0.68, `rgba(${r},${g},${b},${a * 0.95})`);
+      grad.addColorStop(0.88, `rgba(255,255,255,${a * 0.55})`);
       grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(sx, sy, coc, 0, Math.PI * 2);
       ctx.fill();
+
+      // 地面金屬波紋倒影（y > 0 的粒子在地面下方產生鏡像倒影）
+      if (p.y > 0.05 && p.y < 7) {
+        const rippleX = Math.sin(p.y * 5 + t * 4 + p.seed) * (3 + p.y * 1.5);
+        const ry = floorY + p.y * fovScale * 0.88;
+        const rCoc = coc * 1.25;
+        const rAlpha = a * 0.34 * Math.exp(-p.y * 0.25);
+        if (rAlpha > 0.01) {
+          const rGrad = ctx.createRadialGradient(sx + rippleX, ry, 0, sx + rippleX, ry, rCoc);
+          rGrad.addColorStop(0, `rgba(${r},${g},${b},${rAlpha})`);
+          rGrad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = rGrad;
+          ctx.beginPath();
+          ctx.arc(sx + rippleX, ry, rCoc, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
     requestAnimationFrame(frame);
   }
@@ -714,7 +809,10 @@ async function boot() {
     document.body.prepend(canvas);
   }
   try {
-    await initWebGPUBokeh(canvas);
+    await initWebGPUBokeh(canvas, (err) => {
+      console.warn("WebGPU runtime fallback:", err);
+      initFallbackBokeh(canvas);
+    });
   } catch (err) {
     console.warn("WebGPU bokeh fallback activated:", err);
     initFallbackBokeh(canvas);
