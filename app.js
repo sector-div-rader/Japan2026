@@ -233,19 +233,20 @@ async function initVault() {
 
     for (let i = 0; i < PRESET_VAULT_ITEMS.length; i++) {
       const p = PRESET_VAULT_ITEMS[i];
-      const legacyVal = localStorage.getItem('jp2026_' + p.id) || '';
-      const initialCode = legacyVal || p.defaultCode || '';
+      const legacyVal = localStorage.getItem('jp2026_' + p.id);
+      const initialCode = legacyVal !== null ? legacyVal : (p.defaultCode || '');
       if (!vaultState[p.id]) {
         vaultState[p.id] = {
           id: p.id, title: p.title, placeholder: p.placeholder,
-          code: initialCode, mediaData: '', mediaType: '', custom: false, order: i
+          code: initialCode, mediaData: '', mediaType: '',
+          custom: false, userEdited: legacyVal !== null, order: i
         };
         if (initialCode) await dbPutItem(vaultState[p.id]);
       } else {
         vaultState[p.id].title = p.title;
         vaultState[p.id].placeholder = p.placeholder;
         vaultState[p.id].order = i;
-        if (!vaultState[p.id].code && p.defaultCode) {
+        if (!vaultState[p.id].userEdited && !vaultState[p.id].code && p.defaultCode) {
           vaultState[p.id].code = p.defaultCode;
           await dbPutItem(vaultState[p.id]);
         }
@@ -253,10 +254,11 @@ async function initVault() {
     }
   } catch (err) {
     PRESET_VAULT_ITEMS.forEach((p, i) => {
+      const legacyVal = localStorage.getItem('jp2026_' + p.id);
       vaultState[p.id] = {
         id: p.id, title: p.title, placeholder: p.placeholder,
-        code: localStorage.getItem('jp2026_' + p.id) || p.defaultCode || '',
-        mediaData: '', mediaType: '', custom: false, order: i
+        code: legacyVal !== null ? legacyVal : (p.defaultCode || ''),
+        mediaData: '', mediaType: '', custom: false, userEdited: legacyVal !== null, order: i
       };
     });
   }
@@ -287,7 +289,7 @@ function renderVault() {
     div.innerHTML = `
       <div class="vault-top">
         <span>${escapeHtml(item.title)}</span>
-        ${item.custom ? `<button class="vault-del" onclick="removeCustomVaultItem('${item.id}')">🗑 刪除</button>` : ''}
+        ${item.custom ? `<button type="button" class="vault-del" onclick="removeCustomVaultItem('${item.id}')">🗑 刪除</button>` : ''}
       </div>
       <div class="vault-row">
         <input class="vault-input mono" value="${escapeAttr(item.code)}"
@@ -295,11 +297,11 @@ function renderVault() {
           oninput="onVaultCodeInput('${item.id}', this.value)">
       </div>
       <div class="vault-tools">
-        <button class="v-btn" onclick="copyVaultCode('${item.id}')">📋 複製編號</button>
-        <button class="v-btn qr" onclick="generateVaultQR('${item.id}')">📱 文字轉 QR Code</button>
-        <button class="v-btn img" onclick="document.getElementById('file_${item.id}').click()">🖼️ 上傳圖片/截圖</button>
+        <button type="button" class="v-btn" onclick="copyVaultCode('${item.id}')">📋 複製編號</button>
+        <button type="button" class="v-btn qr" onclick="generateVaultQR('${item.id}')">📱 文字轉 QR Code</button>
+        <button type="button" class="v-btn img" onclick="document.getElementById('file_${item.id}').click()">🖼️ 上傳圖片/截圖</button>
         <input type="file" id="file_${item.id}" accept="image/*" style="display:none" onchange="handleVaultImageUpload('${item.id}', event)">
-        ${item.mediaData ? `<button class="v-btn clear" onclick="clearVaultMedia('${item.id}')">✕ 移除圖片/QR</button>` : ''}
+        ${item.mediaData ? `<button type="button" class="v-btn clear" onclick="clearVaultMedia('${item.id}')">✕ 移除圖片/QR</button>` : ''}
       </div>
       ${mediaHtml}
     `;
@@ -310,6 +312,7 @@ function renderVault() {
 async function onVaultCodeInput(id, val) {
   if (!vaultState[id]) return;
   vaultState[id].code = val;
+  vaultState[id].userEdited = true;
   localStorage.setItem('jp2026_' + id, val);
   await dbPutItem(vaultState[id]);
 }
@@ -342,31 +345,46 @@ async function generateVaultQR(id) {
 }
 
 function handleVaultImageUpload(id, event) {
-  const file = event.target.files && event.target.files[0];
+  const input = event.target;
+  const file = input.files && input.files[0];
   if (!file) return;
   const reader = new FileReader();
+  reader.onerror = () => {
+    input.value = '';
+    showToast('❌ 無法讀取圖片檔案，請改用 PNG 或 JPG 截圖');
+  };
   reader.onload = e => {
     const img = new Image();
+    img.onerror = () => {
+      input.value = '';
+      showToast('❌ 圖片格式唔支援或檔案損毀，請轉成 JPG/PNG 再試');
+    };
     img.onload = async () => {
-      const maxDim = 1200;
-      let w = img.width, h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-        else { w = Math.round((w * maxDim) / h); h = maxDim; }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      const compressed = canvas.toDataURL('image/jpeg', 0.85);
+      try {
+        const maxDim = 1200;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.85);
 
-      vaultState[id].mediaData = compressed;
-      vaultState[id].mediaType = 'image';
-      await dbPutItem(vaultState[id]);
-      renderVault();
-      showToast('✅ 憑證圖片已離線儲存！');
+        vaultState[id].mediaData = compressed;
+        vaultState[id].mediaType = 'image';
+        await dbPutItem(vaultState[id]);
+        renderVault();
+        showToast('✅ 憑證圖片已離線儲存！');
+      } catch (err) {
+        showToast('❌ 儲存圖片失敗（可能空間不足）');
+      } finally {
+        input.value = '';
+      }
     };
     img.src = e.target.result;
   };
@@ -383,7 +401,8 @@ async function clearVaultMedia(id) {
 }
 
 function toggleAddVaultForm() {
-  document.getElementById('addVaultBox').classList.toggle('open');
+  const box = document.getElementById('addVaultBox');
+  if (box) box.classList.toggle('open');
 }
 
 async function createCustomVaultItem() {
@@ -398,7 +417,7 @@ async function createCustomVaultItem() {
   const code = codeInp.value.trim();
   const newItem = {
     id, title, placeholder: '輸入編號 / 備註...',
-    code, mediaData: '', mediaType: '', custom: true, order: Date.now()
+    code, mediaData: '', mediaType: '', custom: true, userEdited: true, order: Date.now()
   };
   vaultState[id] = newItem;
   await dbPutItem(newItem);
@@ -431,7 +450,16 @@ function openScanModal(id) {
     codeBox.style.display = 'none';
   }
   document.getElementById('scanModal').classList.add('open');
+  document.body.classList.add('modal-open');
 }
+
+function closeScanModal(e) {
+  if (!e || e.target.id === 'scanModal') {
+    document.getElementById('scanModal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+  }
+}
+
 function copyScanCode() {
   if (currentScanCode.trim()) copyRawText(currentScanCode.trim());
   else showToast('此項目未填寫文字編號');
@@ -444,27 +472,36 @@ function exportVaultBackup() {
   const a = document.createElement('a');
   a.href = url;
   a.download = 'Japan2026_Vault_Backup.json';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
   showToast('💾 已下載備份檔 Japan2026_Vault_Backup.json');
 }
 
 function importVaultBackup(event) {
-  const file = event.target.files && event.target.files[0];
+  const input = event.target;
+  const file = input.files && input.files[0];
   if (!file) return;
   const reader = new FileReader();
+  reader.onerror = () => {
+    input.value = '';
+    showToast('❌ 無法讀取備份檔');
+  };
   reader.onload = async e => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (!parsed || !parsed.items) throw new Error('格式不符');
+      if (!parsed || !parsed.items || typeof parsed.items !== 'object') throw new Error('格式不符');
       for (const [id, rec] of Object.entries(parsed.items)) {
-        vaultState[id] = rec;
-        await dbPutItem(rec);
+        vaultState[id] = { ...rec, userEdited: true };
+        await dbPutItem(vaultState[id]);
       }
       renderVault();
       showToast('✅ 已成功還原所有編號與 QR／圖片！');
     } catch (err) {
       showToast('❌ 備份檔格式錯誤，無法還原');
+    } finally {
+      input.value = '';
     }
   };
   reader.readAsText(file);
@@ -515,11 +552,11 @@ const JP_PHRASES = [
   },
   {
     id: 'saruyu',
-    short: '預約猿游號',
+    short: '預約早班猿游號',
     days: [6, 7],
-    label: '📍 Day 6 請會津若松酒店代打電話預約大內宿「猿游號」巴士',
-    jp: 'すみません。明日の大内宿行きバス「猿游号（さるゆうごう）」の電話予約をお願いできますか？（広田タクシー：0242-75-2321）大人2名です。',
-    zh: '唔好意思，可唔可以幫我打電話預約聽日去大內宿嘅巴士「猿游號」（廣田的士：0242-75-2321）？大人 2 位。'
+    label: '📍 Day 6 請會津若松酒店代打電話預約大內宿「猿游號」早班（12:15 去 / 13:55 返）',
+    jp: 'すみません。明日の大内宿行きバス「猿游号（さるゆうごう）」の電話予約をお願いできますか？（広田タクシー：0242-75-2321）大人2名、行きは12時15分発（4便）、帰りは13時55分発（5便）を希望します。',
+    zh: '唔好意思，可唔可以幫我打電話預約聽日去大內宿嘅巴士「猿游號」（廣田的士：0242-75-2321）？大人 2 位，去程 12:15（4便）、回程 13:55（5便）。'
   },
   {
     id: 'taxfree',
@@ -543,18 +580,19 @@ function renderJpCards() {
     card.className = 'jp-card';
     card.innerHTML = `
       <div class="jp-top">
-        <div class="jp-label">${item.label}</div>
+        <div class="jp-label">${escapeHtml(item.label)}</div>
         <div class="jp-actions">
-          <button class="jp-btn" onclick="openModalByIdx(${idx})">🔍 全螢幕放大</button>
-          <button class="jp-btn" onclick="copyRawText('${item.jp.replace(/'/g, "\\'")}')">📋 複製</button>
+          <button type="button" class="jp-btn" onclick="openModalByIdx(${idx})">🔍 全螢幕放大</button>
+          <button type="button" class="jp-btn" onclick="copyJpByIdx(${idx})">📋 複製</button>
         </div>
       </div>
-      <div class="jp-text">${item.jp}</div>
-      <div class="jp-zh">${item.zh}</div>
+      <div class="jp-text">${escapeHtml(item.jp)}</div>
+      <div class="jp-zh">${escapeHtml(item.zh)}</div>
     `;
     container.appendChild(card);
 
     const mBtn = document.createElement('button');
+    mBtn.type = 'button';
     mBtn.className = 'ms-btn';
     mBtn.id = 'ms-btn-' + idx;
     mBtn.textContent = item.short;
@@ -572,28 +610,51 @@ function openModalByIdx(idx) {
   document.getElementById('modalZhText').textContent = item.zh;
   document.querySelectorAll('.ms-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
   document.getElementById('jpModal').classList.add('open');
+  document.body.classList.add('modal-open');
 }
+
 function closeJpModal(e) {
-  if (e.target.id === 'jpModal') document.getElementById('jpModal').classList.remove('open');
+  if (!e || e.target.id === 'jpModal') {
+    document.getElementById('jpModal').classList.remove('open');
+    document.body.classList.remove('modal-open');
+  }
 }
+
+function copyJpByIdx(idx) {
+  if (JP_PHRASES[idx]) copyRawText(JP_PHRASES[idx].jp);
+}
+
 function copyModalJp() {
-  copyRawText(JP_PHRASES[currentModalIdx].jp);
+  copyJpByIdx(currentModalIdx);
 }
+
+// 支援按 Esc 鍵快速關閉全螢幕彈窗
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeJpModal();
+    closeScanModal();
+  }
+});
 
 // =========================================================
 // 4. 今日 / 釘選焦點系統與導航控制
 // =========================================================
 let focusedDay = 1;
 
+function detectTodayTripDay() {
+  const now = new Date();
+  const start = new Date('2026-12-14T00:00:00+09:00');
+  const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+  return (diff >= 1 && diff <= 12) ? diff : 1;
+}
+
 function initFocusDay() {
   const saved = localStorage.getItem('jp2026_pinned_day');
   if (saved) {
-    focusedDay = parseInt(saved, 10);
+    const parsed = parseInt(saved, 10);
+    focusedDay = (parsed >= 1 && parsed <= 12) ? parsed : 1;
   } else {
-    const now = new Date();
-    const start = new Date('2026-12-14T00:00:00+09:00');
-    const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
-    if (diff >= 1 && diff <= 12) focusedDay = diff;
+    focusedDay = detectTodayTripDay();
   }
   updateFocusUI();
 }
@@ -603,6 +664,13 @@ function pinDay(d) {
   localStorage.setItem('jp2026_pinned_day', String(d));
   updateFocusUI();
   showToast(`已將 Day ${d} 釘選為今日焦點！`);
+}
+
+function resetFocusToToday() {
+  localStorage.removeItem('jp2026_pinned_day');
+  focusedDay = detectTodayTripDay();
+  updateFocusUI();
+  showToast(`已恢復自動偵測（目前顯示 Day ${focusedDay}）`);
 }
 
 function stepFocusDay(delta) {
@@ -616,17 +684,21 @@ function stepFocusDay(delta) {
 function updateFocusUI() {
   const card = document.getElementById('day-' + focusedDay);
   if (!card) return;
-  document.getElementById('focusBadge').textContent = `📌 焦點行程｜DAY ${focusedDay}`;
+  const isPinned = localStorage.getItem('jp2026_pinned_day') === String(focusedDay);
+  document.getElementById('focusBadge').textContent = isPinned
+    ? `📌 已釘選焦點｜DAY ${focusedDay}`
+    : `🗓️ 焦點行程｜DAY ${focusedDay}`;
   document.getElementById('focusTitle').textContent = card.querySelector('.day-title').textContent;
   document.getElementById('focusMeta').innerHTML = card.querySelector('.day-meta').innerHTML;
 
   document.querySelectorAll('.day-card').forEach(c => {
     const d = parseInt(c.getAttribute('data-day'), 10);
+    const pinnedHere = localStorage.getItem('jp2026_pinned_day') === String(d);
     c.classList.toggle('pinned-card', d === focusedDay);
     const pBtn = c.querySelector('.pin-btn');
     if (pBtn) {
-      pBtn.classList.toggle('is-pinned', d === focusedDay);
-      pBtn.textContent = d === focusedDay ? '✅ 目前焦點日' : '📌 釘選為今日焦點';
+      pBtn.classList.toggle('is-pinned', pinnedHere);
+      pBtn.textContent = pinnedHere ? '✅ 已釘選焦點日' : '📌 釘選為今日焦點';
     }
   });
   document.querySelectorAll('.d-chip').forEach(chip => {
@@ -644,7 +716,8 @@ function openSosForFocused() {
 
 function switchTab(viewId, btn) {
   document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
-  document.getElementById(viewId).classList.add('active');
+  const view = document.getElementById(viewId);
+  if (view) view.classList.add('active');
   document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
@@ -694,6 +767,38 @@ function filterDays(tag, btn) {
   });
 }
 
+// =========================================================
+// 5. 省電／雪地高對比模式開關（連動暫停 bokeh-bg 動畫）
+// =========================================================
+function applyEcoMode(enabled) {
+  document.body.classList.toggle('eco-mode', enabled);
+  const btn = document.getElementById('ecoToggleBtn');
+  if (btn) {
+    btn.classList.toggle('eco-active', enabled);
+    btn.textContent = enabled ? '⚡ 省電／高對比：開' : '⚡ 省電／高對比：關';
+  }
+  if (window.BokehBG && typeof window.BokehBG.setPaused === 'function') {
+    window.BokehBG.setPaused(enabled);
+  }
+}
+
+function initEcoMode() {
+  const saved = localStorage.getItem('jp2026_eco_mode');
+  const preferReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const enabled = saved !== null ? saved === '1' : preferReduced;
+  applyEcoMode(enabled);
+}
+
+function toggleEcoMode() {
+  const next = !document.body.classList.contains('eco-mode');
+  localStorage.setItem('jp2026_eco_mode', next ? '1' : '0');
+  applyEcoMode(next);
+  showToast(next ? '⚡ 已開啟省電／雪地高對比模式（動畫已暫停）' : '✨ 已恢復動態散景背景');
+}
+
+// =========================================================
+// 6. 出發前勾選清單、剪貼簿後備複製與 Toast 提示
+// =========================================================
 document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
   const key = 'jp2026_' + chk.dataset.key;
   const saved = localStorage.getItem(key);
@@ -712,18 +817,53 @@ document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
   });
 });
 
-function copyRawText(txt) {
-  navigator.clipboard.writeText(txt).then(() => showToast('已複製到剪貼簿！'));
+function fallbackCopyText(txt) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(ok ? '已複製到剪貼簿！' : '複製失敗，請長按手動複製');
+  } catch (e) {
+    showToast('複製失敗，請長按手動複製');
+  }
 }
 
+function copyRawText(txt) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt)
+      .then(() => showToast('已複製到剪貼簿！'))
+      .catch(() => fallbackCopyText(txt));
+  } else {
+    fallbackCopyText(txt);
+  }
+}
+
+let toastTimer = null;
 function showToast(msg) {
   const t = document.getElementById('toast');
   if (!t) return;
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+// =========================================================
+// 7. 註冊 PWA Service Worker（實現真正斷網離線存取）
+// =========================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+initEcoMode();
 initVault();
 renderJpCards();
 initFocusDay();
