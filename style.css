@@ -1,9 +1,9 @@
 :root {
   --bg: #060a14;
   --bg-grad: radial-gradient(circle at 85% 0%, #172554 0%, #0c162d 42%, #060a14 100%);
-  --glass: rgba(16, 24, 42, 0.62);
-  --glass-strong: rgba(22, 33, 56, 0.85);
-  --card-inner: rgba(30, 41, 59, 0.65);
+  --glass: rgba(16, 24, 42, 0.35);
+  --glass-strong: rgba(22, 33, 56, 0.55);
+  --card-inner: rgba(30, 41, 59, 0.35);
   --border: rgba(148, 163, 184, 0.18);
   --border-gold: rgba(251, 191, 36, 0.38);
   --text: #f8fafc;
@@ -69,7 +69,7 @@ a:hover {
 
 /* Header */
 header {
-  background: linear-gradient(160deg, rgba(14, 116, 144, 0.24) 0%, rgba(30, 27, 75, 0.38) 55%, rgba(6, 10, 20, 0.72) 100%);
+  background: linear-gradient(160deg, rgba(14, 116, 144, 0.15) 0%, rgba(30, 27, 75, 0.30) 55%, rgba(6, 10, 20, 0.42) 100%);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   padding: 22px 16px 18px;
@@ -152,7 +152,7 @@ h1 {
 
 /* Live Focus Hero Card */
 .focus-hero {
-  background: linear-gradient(135deg, rgba(22, 33, 56, 0.72) 0%, rgba(23, 37, 84, 0.72) 100%);
+  background: linear-gradient(135deg, rgba(22, 33, 56, 0.42) 0%, rgba(23, 37, 84, 0.72) 100%);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-gold);
@@ -342,7 +342,7 @@ h1 {
 }
 
 .day-header {
-  background: linear-gradient(90deg, rgba(16, 24, 42, 0.72) 0%, rgba(23, 37, 84, 0.65) 100%);
+  background: linear-gradient(90deg, rgba(16, 24, 42, 0.34) 0%, rgba(23, 37, 84, 0.65) 100%);
   padding: 13px 15px;
   cursor: pointer;
   user-select: none;
@@ -448,7 +448,7 @@ h1 {
 
 /* Boarding Pass Transit Modules */
 .transit-pass {
-  background: rgba(10, 16, 30, 0.68);
+  background: rgba(10, 16, 30, 0.40);
   border: 1px solid rgba(56, 189, 248, 0.28);
   border-radius: 12px;
   padding: 10px 13px;
@@ -685,7 +685,7 @@ h1 {
 }
 
 .vault-item {
-  background: rgba(10, 16, 30, 0.65);
+  background: rgba(10, 16, 30, 0.40);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 13px;
@@ -960,7 +960,7 @@ td {
 }
 
 th {
-  background: rgba(10, 16, 30, 0.78);
+  background: rgba(10, 16, 30, 0.40);
   color: var(--gold);
   font-weight: 800;
   white-space: nowrap;
