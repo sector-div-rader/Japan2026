@@ -1,0 +1,729 @@
+// =========================================================
+// 1. 純離線 ISO/IEC 18004 QR Code 生成器 (零外部依賴，支援 UTF-8/網址/編號)
+// =========================================================
+const QRGen = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x; LOG[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+  function polyMul(p, q) {
+    const r = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++)
+      for (let j = 0; j < q.length; j++)
+        r[i + j] ^= EXP[LOG[p[i]] + LOG[q[j]]];
+    return r;
+  }
+  function rsCompute(data, ecLen) {
+    let g = new Uint8Array([1]);
+    for (let i = 0; i < ecLen; i++) g = polyMul(g, new Uint8Array([1, EXP[i]]));
+    const res = new Uint8Array(data.length + ecLen);
+    res.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const coef = res[i];
+      if (coef !== 0) {
+        for (let j = 0; j < g.length; j++) res[i + j] ^= EXP[LOG[g[j]] + LOG[coef]];
+      }
+    }
+    return res.slice(data.length);
+  }
+
+  const VERSIONS = [
+    null,
+    { size: 21, dataBytes: 19, ecPerBlock: 7, blocks: 1, align: [] },
+    { size: 25, dataBytes: 34, ecPerBlock: 10, blocks: 1, align: [18] },
+    { size: 29, dataBytes: 55, ecPerBlock: 15, blocks: 1, align: [22] },
+    { size: 33, dataBytes: 80, ecPerBlock: 20, blocks: 1, align: [26] },
+    { size: 37, dataBytes: 108, ecPerBlock: 26, blocks: 1, align: [30] },
+    { size: 41, dataBytes: 136, ecPerBlock: 18, blocks: 2, align: [34] }
+  ];
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let ver = 1;
+    while (ver <= 6 && bytes.length > VERSIONS[ver].dataBytes - 2) ver++;
+    if (ver > 6) throw new Error('文字過長（最多 134 位元組），建議改用截圖上傳');
+
+    const cfg = VERSIONS[ver];
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(0b0100, 4);
+    pushBits(bytes.length, 8);
+    bytes.forEach(b => pushBits(b, 8));
+    pushBits(0, Math.min(4, cfg.dataBytes * 8 - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const codewords = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      codewords.push(b);
+    }
+    let padToggle = 0;
+    while (codewords.length < cfg.dataBytes) {
+      codewords.push(padToggle ? 0x11 : 0xEC);
+      padToggle ^= 1;
+    }
+
+    let finalBytes = [];
+    if (cfg.blocks === 1) {
+      const ec = rsCompute(new Uint8Array(codewords), cfg.ecPerBlock);
+      finalBytes = [...codewords, ...ec];
+    } else {
+      const half = cfg.dataBytes / 2;
+      const b1 = codewords.slice(0, half), b2 = codewords.slice(half);
+      const e1 = rsCompute(new Uint8Array(b1), cfg.ecPerBlock);
+      const e2 = rsCompute(new Uint8Array(b2), cfg.ecPerBlock);
+      for (let i = 0; i < half; i++) finalBytes.push(b1[i], b2[i]);
+      for (let i = 0; i < cfg.ecPerBlock; i++) finalBytes.push(e1[i], e2[i]);
+    }
+
+    const N = cfg.size;
+    const grid = Array.from({ length: N }, () => new Int8Array(N));
+    const resv = Array.from({ length: N }, () => new Uint8Array(N));
+
+    const setMod = (r, c, dark) => {
+      if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = dark ? 1 : -1; resv[r][c] = 1; }
+    };
+    const drawFinder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+          const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+          setMod(r0 + dr, c0 + dc, inOuter && (onBorder || inCenter));
+        }
+      }
+    };
+    drawFinder(0, 0);
+    drawFinder(0, N - 7);
+    drawFinder(N - 7, 0);
+
+    for (let i = 8; i < N - 8; i++) {
+      setMod(6, i, i % 2 === 0);
+      setMod(i, 6, i % 2 === 0);
+    }
+    cfg.align.forEach(pos => {
+      for (let dr = -2; dr <= 2; dr++)
+        for (let dc = -2; dc <= 2; dc++)
+          setMod(pos + dr, pos + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+    });
+    setMod(N - 8, 8, true);
+
+    for (let i = 0; i < 9; i++) { resv[8][i] = 1; resv[i][8] = 1; }
+    for (let i = 0; i < 8; i++) { resv[8][N - 1 - i] = 1; resv[N - 1 - i][8] = 1; }
+
+    let bitIdx = 0;
+    const totalBits = finalBytes.length * 8;
+    let upward = true;
+    for (let col = N - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let step = 0; step < N; step++) {
+        const r = upward ? N - 1 - step : step;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (!resv[r][c]) {
+            let bit = 0;
+            if (bitIdx < totalBits) {
+              bit = (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+              bitIdx++;
+            }
+            if ((r + c) % 2 === 0) bit ^= 1;
+            grid[r][c] = bit ? 1 : -1;
+          }
+        }
+      }
+      upward = !upward;
+    }
+
+    const fmt = 0x77C4;
+    const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> i) & 1);
+    const c1 = [[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]];
+    const c2 = [[8,N-1],[8,N-2],[8,N-3],[8,N-4],[8,N-5],[8,N-6],[8,N-7],[8,N-8],[N-7,8],[N-6,8],[N-5,8],[N-4,8],[N-3,8],[N-2,8],[N-1,8]];
+    for (let i = 0; i < 15; i++) {
+      grid[c1[i][0]][c1[i][1]] = fBits[i] ? 1 : -1;
+      grid[c2[i][0]][c2[i][1]] = fBits[i] ? 1 : -1;
+    }
+
+    const scale = 9, quiet = 4;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = (N + quiet * 2) * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < N; r++)
+      for (let c = 0; c < N; c++)
+        if (grid[r][c] === 1) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+    return canvas.toDataURL('image/png');
+  }
+  return { encode };
+})();
+
+// =========================================================
+// 2. IndexedDB 離線預約編號與 QR/圖片儲存庫（預載截圖確認碼）
+// =========================================================
+const PRESET_VAULT_ITEMS = [
+  { id: 'v_flight', title: '✈️ 航班｜Jetstar GK028 (12/14 01:10) & GK027 (12/25 19:30)', placeholder: '輸入 Jetstar 6位數訂位代號 (PNR) 或電子機票號...', defaultCode: '', custom: false },
+  { id: 'v_jrpass', title: '🚄 JR Pass｜NEW JR EAST PASS 東北 10日券 (12/14–12/23)', placeholder: '輸入 Eki-net 取票碼 / QR 兌換編號...', defaultCode: '', custom: false },
+  { id: 'v_d1_aomori', title: '🏨 Day 1 住宿｜青森大和ROYNET酒店（12/14 入住・14:00起）', placeholder: '參考編號...', defaultCode: '2611271515541356963', custom: false },
+  { id: 'v_d2_bus', title: '🚌 Day 2 巴士｜JR 巴士東北「八甲田 2號」（12/15 08:10 青森站發・1號車）', placeholder: 'WILLER 預約編號...', defaultCode: '94995717', custom: false },
+  { id: 'v_aomoriya', title: '🏮 Day 2–3 住宿與表演｜星野青森屋（12/15 21:00 陸奧祭屋 D20/D21）', placeholder: '表演預約編號...', defaultCode: '64189-22436-b0ab3-88963-f8', custom: false },
+  { id: 'v_d4_morioka', title: '🏨 Day 4–5 住宿｜盛岡站前里士滿酒店（12/17–12/19 連住 2 晚）', placeholder: '參考編號...', defaultCode: '5204477740', custom: false },
+  { id: 'v_yukinohana', title: '♨️ Day 8 住宿｜湯けむりの宿 雪の花（12/21 15:00 入住・已訂）', placeholder: '雪の花預約碼...', defaultCode: '26112989040000', custom: false },
+  { id: 'v_kiyotsu', title: '🚌 Day 9 巴士｜雪國觀光舍 清津峽直通巴士（12/22 09:50 第1便）', placeholder: '輸入 Select-Type 預約編號...', defaultCode: '', custom: false },
+  { id: 'v_ueno', title: '🏨 Day 10–11 住宿｜上野燦路都星辰大飯店（12/23–12/25 連住 2 晚）', placeholder: 'JAPANiCAN 訂單編號...', defaultCode: '6225748604', custom: false },
+  { id: 'v_others', title: '📝 其他日住宿備忘｜Day 6 會津若松 / Day 7 大宮站前酒店', placeholder: '記錄會津若松及大宮酒店確認號...', defaultCode: '', custom: false }
+];
+
+let vaultDB = null;
+let vaultState = {};
+
+function openVaultDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('Japan2026VaultDB', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('items')) {
+        db.createObjectStore('items', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = e => { vaultDB = e.target.result; resolve(vaultDB); };
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbPutItem(record) {
+  return new Promise((resolve, reject) => {
+    if (!vaultDB) return resolve();
+    const tx = vaultDB.transaction('items', 'readwrite');
+    tx.objectStore('items').put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbDeleteItem(id) {
+  return new Promise((resolve, reject) => {
+    if (!vaultDB) return resolve();
+    const tx = vaultDB.transaction('items', 'readwrite');
+    tx.objectStore('items').delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e.target.error);
+  });
+}
+
+function dbGetAllItems() {
+  return new Promise((resolve, reject) => {
+    if (!vaultDB) return resolve([]);
+    const tx = vaultDB.transaction('items', 'readonly');
+    const req = tx.objectStore('items').getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function initVault() {
+  try {
+    await openVaultDB();
+    const savedList = await dbGetAllItems();
+    savedList.forEach(item => { vaultState[item.id] = item; });
+
+    for (let i = 0; i < PRESET_VAULT_ITEMS.length; i++) {
+      const p = PRESET_VAULT_ITEMS[i];
+      const legacyVal = localStorage.getItem('jp2026_' + p.id) || '';
+      const initialCode = legacyVal || p.defaultCode || '';
+      if (!vaultState[p.id]) {
+        vaultState[p.id] = {
+          id: p.id, title: p.title, placeholder: p.placeholder,
+          code: initialCode, mediaData: '', mediaType: '', custom: false, order: i
+        };
+        if (initialCode) await dbPutItem(vaultState[p.id]);
+      } else {
+        vaultState[p.id].title = p.title;
+        vaultState[p.id].placeholder = p.placeholder;
+        vaultState[p.id].order = i;
+        if (!vaultState[p.id].code && p.defaultCode) {
+          vaultState[p.id].code = p.defaultCode;
+          await dbPutItem(vaultState[p.id]);
+        }
+      }
+    }
+  } catch (err) {
+    PRESET_VAULT_ITEMS.forEach((p, i) => {
+      vaultState[p.id] = {
+        id: p.id, title: p.title, placeholder: p.placeholder,
+        code: localStorage.getItem('jp2026_' + p.id) || p.defaultCode || '',
+        mediaData: '', mediaType: '', custom: false, order: i
+      };
+    });
+  }
+  renderVault();
+}
+
+function renderVault() {
+  const container = document.getElementById('vaultList');
+  if (!container) return;
+  container.innerHTML = '';
+  const items = Object.values(vaultState).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'vault-item' + (item.mediaData ? ' has-media' : '');
+
+    const mediaHtml = item.mediaData ? `
+      <div class="vault-media-box" onclick="openScanModal('${item.id}')">
+        <img class="vault-thumb" src="${item.mediaData}" alt="憑證預覽">
+        <div class="vault-media-info">
+          <span class="vault-media-badge">${item.mediaType === 'qr' ? '📱 已生成離線 QR Code' : '🖼️ 已儲存憑證圖片'}</span>
+          <div class="vault-media-hint">🔍 點擊全螢幕白底亮屏給機器掃描</div>
+          <div class="vault-media-code mono">${escapeHtml(item.code || '（僅儲存圖片憑證）')}</div>
+        </div>
+      </div>
+    ` : '';
+
+    div.innerHTML = `
+      <div class="vault-top">
+        <span>${escapeHtml(item.title)}</span>
+        ${item.custom ? `<button class="vault-del" onclick="removeCustomVaultItem('${item.id}')">🗑 刪除</button>` : ''}
+      </div>
+      <div class="vault-row">
+        <input class="vault-input mono" value="${escapeAttr(item.code)}"
+          placeholder="${escapeAttr(item.placeholder || '輸入預約編號 / 確認碼 / 網址...')}"
+          oninput="onVaultCodeInput('${item.id}', this.value)">
+      </div>
+      <div class="vault-tools">
+        <button class="v-btn" onclick="copyVaultCode('${item.id}')">📋 複製編號</button>
+        <button class="v-btn qr" onclick="generateVaultQR('${item.id}')">📱 文字轉 QR Code</button>
+        <button class="v-btn img" onclick="document.getElementById('file_${item.id}').click()">🖼️ 上傳圖片/截圖</button>
+        <input type="file" id="file_${item.id}" accept="image/*" style="display:none" onchange="handleVaultImageUpload('${item.id}', event)">
+        ${item.mediaData ? `<button class="v-btn clear" onclick="clearVaultMedia('${item.id}')">✕ 移除圖片/QR</button>` : ''}
+      </div>
+      ${mediaHtml}
+    `;
+    container.appendChild(div);
+  });
+}
+
+async function onVaultCodeInput(id, val) {
+  if (!vaultState[id]) return;
+  vaultState[id].code = val;
+  localStorage.setItem('jp2026_' + id, val);
+  await dbPutItem(vaultState[id]);
+}
+
+function copyVaultCode(id) {
+  const item = vaultState[id];
+  if (item && item.code && item.code.trim()) {
+    copyRawText(item.code.trim());
+  } else {
+    showToast('欄位仲係空嘅，請先輸入編號！');
+  }
+}
+
+async function generateVaultQR(id) {
+  const item = vaultState[id];
+  if (!item || !item.code || !item.code.trim()) {
+    showToast('請先喺輸入框填寫編號或網址，再按生成 QR Code！');
+    return;
+  }
+  try {
+    const qrDataUrl = QRGen.encode(item.code.trim());
+    item.mediaData = qrDataUrl;
+    item.mediaType = 'qr';
+    await dbPutItem(item);
+    renderVault();
+    showToast('✅ 已離線生成 QR Code！點擊即可亮屏掃描');
+  } catch (e) {
+    showToast(e.message || '生成 QR Code 失敗');
+  }
+}
+
+function handleVaultImageUpload(id, event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = async () => {
+      const maxDim = 1200;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', 0.85);
+
+      vaultState[id].mediaData = compressed;
+      vaultState[id].mediaType = 'image';
+      await dbPutItem(vaultState[id]);
+      renderVault();
+      showToast('✅ 憑證圖片已離線儲存！');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function clearVaultMedia(id) {
+  if (!vaultState[id]) return;
+  vaultState[id].mediaData = '';
+  vaultState[id].mediaType = '';
+  await dbPutItem(vaultState[id]);
+  renderVault();
+  showToast('已移除圖片 / QR Code');
+}
+
+function toggleAddVaultForm() {
+  document.getElementById('addVaultBox').classList.toggle('open');
+}
+
+async function createCustomVaultItem() {
+  const titleInp = document.getElementById('newVaultTitle');
+  const codeInp = document.getElementById('newVaultCode');
+  const title = titleInp.value.trim();
+  if (!title) {
+    showToast('請輸入憑證項目標題！');
+    return;
+  }
+  const id = 'v_custom_' + Date.now();
+  const code = codeInp.value.trim();
+  const newItem = {
+    id, title, placeholder: '輸入編號 / 備註...',
+    code, mediaData: '', mediaType: '', custom: true, order: Date.now()
+  };
+  vaultState[id] = newItem;
+  await dbPutItem(newItem);
+  titleInp.value = '';
+  codeInp.value = '';
+  toggleAddVaultForm();
+  renderVault();
+  showToast('✅ 已新增自訂憑證項目！');
+}
+
+async function removeCustomVaultItem(id) {
+  delete vaultState[id];
+  await dbDeleteItem(id);
+  renderVault();
+  showToast('已刪除該自訂項目');
+}
+
+let currentScanCode = '';
+function openScanModal(id) {
+  const item = vaultState[id];
+  if (!item || !item.mediaData) return;
+  currentScanCode = item.code || '';
+  document.getElementById('scanModalTitle').textContent = item.title;
+  document.getElementById('scanModalImg').src = item.mediaData;
+  const codeBox = document.getElementById('scanModalCode');
+  if (currentScanCode.trim()) {
+    codeBox.style.display = 'block';
+    codeBox.textContent = currentScanCode;
+  } else {
+    codeBox.style.display = 'none';
+  }
+  document.getElementById('scanModal').classList.add('open');
+}
+function copyScanCode() {
+  if (currentScanCode.trim()) copyRawText(currentScanCode.trim());
+  else showToast('此項目未填寫文字編號');
+}
+
+function exportVaultBackup() {
+  const payload = JSON.stringify({ exportedAt: new Date().toISOString(), items: vaultState }, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Japan2026_Vault_Backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 已下載備份檔 Japan2026_Vault_Backup.json');
+}
+
+function importVaultBackup(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || !parsed.items) throw new Error('格式不符');
+      for (const [id, rec] of Object.entries(parsed.items)) {
+        vaultState[id] = rec;
+        await dbPutItem(rec);
+      }
+      renderVault();
+      showToast('✅ 已成功還原所有編號與 QR／圖片！');
+    } catch (err) {
+      showToast('❌ 備份檔格式錯誤，無法還原');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escapeAttr(str) {
+  return escapeHtml(str).replace(/"/g, '&quot;');
+}
+
+// =========================================================
+// 3. 日文指差卡資料庫
+// =========================================================
+const JP_PHRASES = [
+  {
+    id: 'luggage',
+    short: '寄存大喼',
+    days: [1, 2, 3, 4, 5, 6, 7, 10, 12],
+    label: '📍 通用｜入住前／退房後寄存大件行李（大喼）',
+    jp: 'すみません。チェックイン前（チェックアウト後）に、大きなスーツケースをフロントで預かっていただけますか？',
+    zh: '唔好意思，請問入住前（或退房後）可唔可以將大喼寄存喺前台？'
+  },
+  {
+    id: 'hakkoda',
+    short: '八甲田巴士',
+    days: [2],
+    label: '📍 Day 2 朝早青森站搭「八甲田 2號」出示預約（編號：94995717）＋ JR Pass',
+    jp: 'おはようございます。8時10分発の「はっこうだ2号」を予約した Hui Tungtung（予約番号：94995717）です。JR EAST PASS を持っています。',
+    zh: '早晨，我預約咗 08:10 開出嘅「八甲田 2號」（Hui Tungtung，編號 94995717），我有 JR EAST PASS。'
+  },
+  {
+    id: 'yukinohana',
+    short: '雪之花入住/寄存',
+    days: [8],
+    label: '📍 Day 8–9「雪の花」辦理入住搶早晚用餐＋翌朝退房寄存大喼',
+    jp: '明日の朝9時50分発の清津峡バスに乗るため、朝食は一番早い時間帯を希望します。また、チェックアウト後に大きなスーツケースを12時45分頃までフロントで預かっていただけますか？',
+    zh: '因為聽朝要搭 09:50 去清津峽嘅巴士，早餐希望安排最早時段。另外退房後可唔可以將大喼寄存喺前台到大約 12:45？'
+  },
+  {
+    id: 'kiyotsu',
+    short: '清津峽巴士報到',
+    days: [9],
+    label: '📍 Day 9 越後湯澤站西口「雪國觀光舍」報到領清津峽巴士套票',
+    jp: 'おはようございます。本日9時50分発の「清津峡ツアーバス」をネットで予約した者です。受付をお願いします。',
+    zh: '早晨，我喺網上預約咗今日 09:50 出發嘅「清津峽 Tour Bus」，麻煩幫我辦理報到手續。'
+  },
+  {
+    id: 'saruyu',
+    short: '預約猿游號',
+    days: [6, 7],
+    label: '📍 Day 6 請會津若松酒店代打電話預約大內宿「猿游號」巴士',
+    jp: 'すみません。明日の大内宿行きバス「猿游号（さるゆうごう）」の電話予約をお願いできますか？（広田タクシー：0242-75-2321）大人2名です。',
+    zh: '唔好意思，可唔可以幫我打電話預約聽日去大內宿嘅巴士「猿游號」（廣田的士：0242-75-2321）？大人 2 位。'
+  },
+  {
+    id: 'taxfree',
+    short: '退稅分單埋單',
+    days: [10, 11, 12],
+    label: '📍 池袋／銀座／上野購物：分開「退稅品」同「即食／即用物品」埋單',
+    jp: '免税手続きをお願いします。日本ですぐ使う（食べる）ものは、別のお会計に分けてください。',
+    zh: '麻煩辦理免稅手續。喺日本即刻會用（或即刻食）嘅物品，請幫我分開另一張單結帳。'
+  }
+];
+
+function renderJpCards() {
+  const container = document.getElementById('jpCardContainer');
+  const switcher = document.getElementById('modalSwitcher');
+  if (!container || !switcher) return;
+  container.innerHTML = '';
+  switcher.innerHTML = '';
+
+  JP_PHRASES.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'jp-card';
+    card.innerHTML = `
+      <div class="jp-top">
+        <div class="jp-label">${item.label}</div>
+        <div class="jp-actions">
+          <button class="jp-btn" onclick="openModalByIdx(${idx})">🔍 全螢幕放大</button>
+          <button class="jp-btn" onclick="copyRawText('${item.jp.replace(/'/g, "\\'")}')">📋 複製</button>
+        </div>
+      </div>
+      <div class="jp-text">${item.jp}</div>
+      <div class="jp-zh">${item.zh}</div>
+    `;
+    container.appendChild(card);
+
+    const mBtn = document.createElement('button');
+    mBtn.className = 'ms-btn';
+    mBtn.id = 'ms-btn-' + idx;
+    mBtn.textContent = item.short;
+    mBtn.onclick = () => openModalByIdx(idx);
+    switcher.appendChild(mBtn);
+  });
+}
+
+let currentModalIdx = 0;
+function openModalByIdx(idx) {
+  currentModalIdx = idx;
+  const item = JP_PHRASES[idx];
+  document.getElementById('modalLabel').textContent = item.label;
+  document.getElementById('modalJpText').textContent = item.jp;
+  document.getElementById('modalZhText').textContent = item.zh;
+  document.querySelectorAll('.ms-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.getElementById('jpModal').classList.add('open');
+}
+function closeJpModal(e) {
+  if (e.target.id === 'jpModal') document.getElementById('jpModal').classList.remove('open');
+}
+function copyModalJp() {
+  copyRawText(JP_PHRASES[currentModalIdx].jp);
+}
+
+// =========================================================
+// 4. 今日 / 釘選焦點系統與導航控制
+// =========================================================
+let focusedDay = 1;
+
+function initFocusDay() {
+  const saved = localStorage.getItem('jp2026_pinned_day');
+  if (saved) {
+    focusedDay = parseInt(saved, 10);
+  } else {
+    const now = new Date();
+    const start = new Date('2026-12-14T00:00:00+09:00');
+    const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
+    if (diff >= 1 && diff <= 12) focusedDay = diff;
+  }
+  updateFocusUI();
+}
+
+function pinDay(d) {
+  focusedDay = d;
+  localStorage.setItem('jp2026_pinned_day', String(d));
+  updateFocusUI();
+  showToast(`已將 Day ${d} 釘選為今日焦點！`);
+}
+
+function stepFocusDay(delta) {
+  let next = focusedDay + delta;
+  if (next < 1) next = 12;
+  if (next > 12) next = 1;
+  focusedDay = next;
+  updateFocusUI();
+}
+
+function updateFocusUI() {
+  const card = document.getElementById('day-' + focusedDay);
+  if (!card) return;
+  document.getElementById('focusBadge').textContent = `📌 焦點行程｜DAY ${focusedDay}`;
+  document.getElementById('focusTitle').textContent = card.querySelector('.day-title').textContent;
+  document.getElementById('focusMeta').innerHTML = card.querySelector('.day-meta').innerHTML;
+
+  document.querySelectorAll('.day-card').forEach(c => {
+    const d = parseInt(c.getAttribute('data-day'), 10);
+    c.classList.toggle('pinned-card', d === focusedDay);
+    const pBtn = c.querySelector('.pin-btn');
+    if (pBtn) {
+      pBtn.classList.toggle('is-pinned', d === focusedDay);
+      pBtn.textContent = d === focusedDay ? '✅ 目前焦點日' : '📌 釘選為今日焦點';
+    }
+  });
+  document.querySelectorAll('.d-chip').forEach(chip => {
+    chip.classList.toggle('active', parseInt(chip.getAttribute('data-d'), 10) === focusedDay);
+  });
+}
+
+function jumpToFocusedCard() { jumpToDay('day-' + focusedDay); }
+
+function openSosForFocused() {
+  let foundIdx = JP_PHRASES.findIndex(p => p.days.includes(focusedDay));
+  if (foundIdx === -1) foundIdx = 0;
+  openModalByIdx(foundIdx);
+}
+
+function switchTab(viewId, btn) {
+  document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(viewId).classList.add('active');
+  document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    const targetBtn = document.querySelector(`.dock-btn[data-view="${viewId}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function switchAndJump(dayId) {
+  switchTab('view-daily');
+  setTimeout(() => jumpToDay(dayId), 60);
+}
+
+function jumpToDay(dayId) {
+  const card = document.getElementById(dayId);
+  if (!card) return;
+  card.classList.remove('hidden', 'collapsed');
+  focusedDay = parseInt(card.getAttribute('data-day'), 10);
+  updateFocusUI();
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleDay(dayId) {
+  const card = document.getElementById(dayId);
+  if (card) card.classList.toggle('collapsed');
+}
+
+function toggleAllDays(collapse) {
+  document.querySelectorAll('.day-card').forEach(card => {
+    if (collapse) card.classList.add('collapsed');
+    else card.classList.remove('collapsed');
+  });
+}
+
+function filterDays(tag, btn) {
+  document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.day-card').forEach(card => {
+    const tags = card.getAttribute('data-tags') || '';
+    if (tag === 'all' || tags.includes(tag)) {
+      card.classList.remove('hidden', 'collapsed');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
+  const key = 'jp2026_' + chk.dataset.key;
+  const saved = localStorage.getItem(key);
+  if (saved === '1') {
+    chk.checked = true;
+    chk.closest('.chk-item').classList.add('done');
+  } else if (saved === '0') {
+    chk.checked = false;
+    chk.closest('.chk-item').classList.remove('done');
+  } else if (chk.checked) {
+    chk.closest('.chk-item').classList.add('done');
+  }
+  chk.addEventListener('change', () => {
+    localStorage.setItem(key, chk.checked ? '1' : '0');
+    chk.closest('.chk-item').classList.toggle('done', chk.checked);
+  });
+});
+
+function copyRawText(txt) {
+  navigator.clipboard.writeText(txt).then(() => showToast('已複製到剪貼簿！'));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+initVault();
+renderJpCards();
+initFocusDay();
