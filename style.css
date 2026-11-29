@@ -68,7 +68,7 @@ a:hover {
 }
 
 /* 強化高透明卡片下的文字陰影，確保背景光斑飄過時依然清晰 */
-header, .focus-hero, .day-card, .card, .jp-card, .table-wrap, .ext-link, .toolbar {
+header, .focus-hero, .day-card, .card, .jp-card, .table-wrap, .ext-link, .toolbar, .legend-bar {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
 }
 
@@ -289,7 +289,7 @@ h1 {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   background: var(--glass);
   padding: 9px 12px;
   border-radius: 12px;
@@ -332,6 +332,50 @@ h1 {
   background: var(--gold-soft);
   color: var(--gold);
   cursor: pointer;
+}
+
+/* Transit Color Legend Bar */
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  margin-bottom: 14px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-item .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.legend-item .dot.fixed {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+.legend-item .dot.plan {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+.legend-item .dot.tbd {
+  background: var(--purple);
+  box-shadow: 0 0 6px var(--purple);
 }
 
 /* Day Accordion Cards */
@@ -440,6 +484,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
@@ -452,6 +497,7 @@ h1 {
   border: 1px solid var(--border-gold);
   color: var(--gold);
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .pin-btn.is-pinned {
@@ -460,13 +506,25 @@ h1 {
   text-shadow: none;
 }
 
-/* Boarding Pass Transit Modules */
+/* Boarding Pass Transit Modules (Dual-Color Status) */
 .transit-pass {
-  background: rgba(10, 16, 30, 0.24);
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(10, 16, 30, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-left: 3px solid var(--accent);
   border-radius: 12px;
   padding: 10px 13px;
   margin-bottom: 11px;
+}
+
+.transit-pass.fixed-card {
+  border-color: rgba(52, 211, 153, 0.45);
+  border-left: 3px solid var(--green);
+  background: rgba(6, 32, 26, 0.26);
+}
+
+.transit-pass.tbd-card {
+  border-color: rgba(192, 132, 252, 0.42);
+  border-left: 3px solid var(--purple);
 }
 
 .tp-route {
@@ -481,7 +539,32 @@ h1 {
 
 .tp-time {
   color: var(--accent);
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  white-space: nowrap;
+}
+
+.tp-time.fixed {
+  color: #04130e;
+  background: var(--green);
+  border-color: var(--green);
+  text-shadow: none;
+}
+
+.tp-time.plan {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(56, 189, 248, 0.38);
+}
+
+.tp-time.tbd {
+  color: var(--purple);
+  background: var(--purple-soft);
+  border-color: rgba(192, 132, 252, 0.38);
 }
 
 .tp-divider {
@@ -506,6 +589,24 @@ h1 {
   border-radius: 5px;
 }
 
+.t-tag.fixed-ok {
+  background: rgba(52, 211, 153, 0.22);
+  color: var(--green);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.t-tag.plan-blue {
+  background: rgba(56, 189, 248, 0.20);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.40);
+}
+
+.t-tag.tbd-purple {
+  background: var(--purple-soft);
+  color: var(--purple);
+  border: 1px solid rgba(192, 132, 252, 0.40);
+}
+
 .t-tag.pass-ok {
   background: var(--green-soft);
   color: var(--green);
@@ -522,6 +623,20 @@ h1 {
   background: var(--gold-soft);
   color: var(--gold);
   border: 1px solid var(--border-gold);
+}
+
+/* Closing Hours Pill */
+.close-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.36);
+  padding: 1px 7px;
+  border-radius: 5px;
+  margin-left: 4px;
+  vertical-align: baseline;
 }
 
 /* Timeline */
