@@ -58,7 +58,7 @@
   h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 4px; line-height: 1.35; }
   .subtitle { color: #cbd5e1; font-size: 12.5px; }
 
-  /* View Sections (App Tabs) */
+  /* View Sections */
   .app-view { display: none; padding-top: 16px; animation: fadeIn 0.2s ease; }
   .app-view.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -178,16 +178,12 @@
     font-size: 13.5px; font-weight: 800; color: #fff;
   }
   .tp-time { color: var(--accent); font-size: 13px; }
-  .tp-divider {
-    border-top: 1px dashed rgba(148, 163, 184, 0.28); margin: 7px 0;
-  }
+  .tp-divider { border-top: 1px dashed rgba(148, 163, 184, 0.28); margin: 7px 0; }
   .tp-footer {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 6px; font-size: 12px; color: #cbd5e1;
   }
-  .t-tag {
-    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px;
-  }
+  .t-tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
   .t-tag.pass-ok { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
   .t-tag.cash-only { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
   .t-tag.res-req { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-gold); }
@@ -244,22 +240,70 @@
   .info-list li { padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.18); }
   .info-list li:last-child { border-bottom: none; }
 
-  /* Booking Vault */
-  .vault-item {
-    background: rgba(10, 16, 30, 0.72); border: 1px solid var(--border);
-    border-radius: 11px; padding: 10px 12px; margin-bottom: 9px;
+  /* Enhanced Booking Vault with Image & QR Code */
+  .vault-toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
   }
-  .vault-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; }
-  .vault-row { display: flex; gap: 6px; }
+  .vault-item {
+    background: rgba(10, 16, 30, 0.78); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 13px; margin-bottom: 11px; transition: 0.15s;
+  }
+  .vault-item.has-media { border-color: rgba(52, 211, 153, 0.42); }
+  .vault-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px; font-size: 13.5px; font-weight: 800; color: #fff;
+  }
+  .vault-del {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+    background: var(--red-soft); border: 1px solid rgba(248,113,113,0.35); color: var(--red); cursor: pointer;
+  }
+  .vault-row { display: flex; gap: 6px; margin-bottom: 8px; }
   .vault-input {
-    flex: 1; background: rgba(30, 41, 59, 0.8); border: 1px solid var(--border);
-    color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 7px; outline: none;
+    flex: 1; background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border);
+    color: #fff; font-size: 13.5px; padding: 7px 10px; border-radius: 8px; outline: none;
   }
   .vault-input:focus { border-color: var(--gold); }
-  .vault-copy {
-    font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 7px;
-    background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.3); color: var(--accent); cursor: pointer;
+  .vault-tools {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
   }
+  .v-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px;
+    background: var(--card-inner); border: 1px solid var(--border); color: var(--accent); cursor: pointer;
+  }
+  .v-btn:hover { background: var(--accent); color: #060a14; }
+  .v-btn.qr { background: var(--gold-soft); border-color: var(--border-gold); color: var(--gold); }
+  .v-btn.qr:hover { background: var(--gold); color: #060a14; }
+  .v-btn.img { background: var(--green-soft); border-color: rgba(52,211,153,0.35); color: var(--green); }
+  .v-btn.img:hover { background: var(--green); color: #060a14; }
+  .v-btn.clear { background: var(--red-soft); border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+  /* Vault Media Preview Box */
+  .vault-media-box {
+    margin-top: 10px; padding: 10px; border-radius: 10px;
+    background: #ffffff; color: #0f172a;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    cursor: pointer; border: 2px solid var(--green);
+  }
+  .vault-thumb {
+    width: 76px; height: 76px; object-fit: contain; border-radius: 6px;
+    background: #fff; border: 1px solid #e2e8f0; flex-shrink: 0;
+  }
+  .vault-media-info { flex: 1; text-align: left; }
+  .vault-media-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px;
+    border-radius: 5px; background: #0f172a; color: #fff; margin-bottom: 4px;
+  }
+  .vault-media-hint { font-size: 12.5px; font-weight: 800; color: #0284c7; }
+  .vault-media-code { font-size: 11.5px; color: #475569; word-break: break-all; margin-top: 2px; }
+
+  /* Add Custom Vault Form */
+  .add-vault-box {
+    display: none; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border-gold);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .add-vault-box.open { display: block; }
 
   /* Checklist */
   .chk-item {
@@ -338,16 +382,17 @@
   .dock-btn .lbl { font-size: 11px; font-weight: 700; }
   .dock-btn.active { background: var(--accent-soft); color: var(--accent); }
 
-  /* Fullscreen SOS Modal */
+  /* Fullscreen Modals (Japanese SOS & QR/Image Scanner) */
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 120;
-    background: rgba(4, 7, 15, 0.92); backdrop-filter: blur(8px);
+    background: rgba(4, 7, 15, 0.94); backdrop-filter: blur(8px);
     padding: 16px; align-items: center; justify-content: center;
   }
   .modal-backdrop.open { display: flex; }
   .modal-box {
     background: #ffffff; color: #0f172a; max-width: 640px; width: 100%;
     border-radius: 20px; padding: 22px 20px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    max-height: 90vh; overflow-y: auto;
   }
   .modal-switcher {
     display: flex; gap: 5px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 12px;
@@ -364,6 +409,16 @@
   .modal-close {
     font-size: 14px; font-weight: 800; padding: 10px 26px; border-radius: 10px;
     border: none; background: #0f172a; color: #fff; cursor: pointer;
+  }
+  .scan-img {
+    max-width: 100%; max-height: 55vh; object-fit: contain;
+    border-radius: 10px; border: 1px solid #cbd5e1; margin: 8px auto 12px; display: block;
+    background: #fff;
+  }
+  .scan-code-box {
+    background: #f1f5f9; border: 1px dashed #94a3b8; border-radius: 10px;
+    padding: 10px 14px; font-size: 17px; font-weight: 900; color: #0f172a;
+    word-break: break-all; margin-bottom: 16px;
   }
 
   /* Toast */
@@ -386,7 +441,7 @@
       <span class="badge gold">JR EAST PASS 東北 10日券</span>
     </div>
     <h1>❄️ 北東北・越後湯澤・輕井澤・東京冬日全攻略</h1>
-    <p class="subtitle">雪國夜幕和風版｜含登機證式交通卡、12月天氣裝備、美食定位及情境日文 SOS</p>
+    <p class="subtitle">雪國夜幕和風版｜含登機證式交通卡、離線 QR／憑證圖庫、12月天氣裝備及情境日文 SOS</p>
   </div>
 </header>
 
@@ -397,7 +452,6 @@
   <!-- ========================================================= -->
   <div id="view-daily" class="app-view active">
 
-    <!-- 今日 / 釘選焦點置頂卡 -->
     <div class="focus-hero" id="focusHero">
       <div class="focus-top">
         <span class="focus-tag" id="focusBadge">📌 焦點預演行程</span>
@@ -411,10 +465,10 @@
       <div class="focus-actions">
         <button class="mini-btn food" onclick="jumpToFocusedCard()">⬇ 展開當日詳細時間軸</button>
         <button class="mini-btn" onclick="openSosForFocused()">🗣️ 顯示當日日文指差卡</button>
+        <button class="mini-btn hotel" onclick="switchTab('view-vault')">🎫 開啟離線 QR／編號庫</button>
       </div>
     </div>
 
-    <!-- 橫向 Day 1 - Day 12 快速跳轉列 -->
     <div class="day-strip" id="dayStrip">
       <div class="d-chip" data-d="1" onclick="jumpToDay('day-1')">D1<span>12/14 仙台</span></div>
       <div class="d-chip booked-dot" data-d="2" onclick="jumpToDay('day-2')">D2<span>12/15 青森屋</span></div>
@@ -430,7 +484,6 @@
       <div class="d-chip" data-d="12" onclick="jumpToDay('day-12')">D12<span>12/25 返港</span></div>
     </div>
 
-    <!-- 篩選與全部展開/收合工具列 -->
     <div class="toolbar">
       <div class="filter-group">
         <button class="pill-btn active" onclick="filterDays('all', this)">全部 12 日</button>
@@ -461,7 +514,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 1 日啟用</span>
           <button class="pin-btn" onclick="pinDay(1)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>成田 T2 ➔ 東京 ➔ 仙台 ➔ 新青森 ➔ 青森</span>
@@ -473,7 +525,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 全程包埋（須劃指定席）</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">06:20 – 08:15</span>抵達成田機場 T3，步行有蓋通道（15 分鐘）至 T2 B1 層，利用具護照掃描器之 JR 指定席售票機自助兌換「NEW JR EAST PASS（10日券）」並劃位（人工窗口 08:30 先開門）。</li>
           <li><span class="time-pill">08:30 – 11:45</span>乘 N'EX 至東京站（55 分鐘），轉東北新幹線 Hayabusa 號（1 小時 33 分鐘）直達「JR 仙台站」，先將大喼鎖入車站儲物櫃。</li>
@@ -506,7 +557,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 2 日</span>
           <button class="pin-btn" onclick="pinDay(2)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>青森站東口 11號 ➔ 八甲田纜車站</span>
@@ -518,7 +568,6 @@
             <span class="t-tag res-req">🟡 冬季去程必須事前網上預約</span>
           </div>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>青森站 ➔ 三澤站 ➔ 星野青森屋專車</span>
@@ -530,7 +579,6 @@
             <span class="t-tag res-req">🟡 專車須前 1 日官網預約</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">08:10 – 09:10</span>退房於青森站寄存行李，東口 11 號站搭<strong>已預約之 JR 巴士「八甲田 2號」</strong>上山（後備：4號 09:20 開 ➔ 10:45 到）。</li>
           <li><span class="time-pill">09:15 – 11:00</span>乘「八甲田纜車」登頂賞霧冰雪原與樹冰（單程 10 分鐘，山頂體感極凍注意防風）。</li>
@@ -568,7 +616,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 3 日</span>
           <button class="pin-btn" onclick="pinDay(3)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>青森屋 11:20 專車 ➔ 三澤站 11:45 巴士 ➔ 美術館</span>
@@ -580,7 +627,6 @@
             <span class="t-tag cash-only">🔴 自費車資 ¥850（JR Pass 唔包）</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 11:00</span>體驗冬季限定「暖爐馬車（ストーブ馬車）」遊園（車內烤魷魚＋熱飲）及漫步雪見池塘、免費蘋果汁水龍頭。</li>
           <li><span class="time-pill">11:20 – 12:18</span>乘<strong>已預約之 11:20 青森屋專車</strong>出三澤站 ➔ 正面口 2 號站轉乘「十和田觀光電鐵巴士」<strong>11:45 班次</strong>直達「十和田市現代美術館」門前（後備：11:40 專車接 12:45 巴士）。</li>
@@ -613,7 +659,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 4 日</span>
           <button class="pin-btn" onclick="pinDay(4)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>新青森 ➔ 盛岡 ➔ 田澤湖站 ➔ 溫泉區巴士</span>
@@ -625,7 +670,6 @@
             <span class="t-tag pass-ok">🟢 新幹線 Pass 包埋（巴士另付現金）</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 11:06</span>乘<strong>已預約之 09:30 青森屋專車</strong>至三澤站 ➔ 轉約 09:50「青森鐵道（JR Pass 包埋）」返回「JR 青森站」，將大喼鎖入車站儲物櫃。</li>
           <li><span class="time-pill">11:15 – 12:30</span>步行 12 分鐘（或的士 5 分鐘）參拜「廣田神社」求病厄除蘋果御守，並於「青森魚菜中心」食自選海鮮丼（のっけ丼）午餐。</li>
@@ -659,7 +703,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 5 日</span>
           <button class="pin-btn" onclick="pinDay(5)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>田澤湖站 ➔ 辰子像(停20分) ➔ 御座石(停10分) ➔ 返站</span>
@@ -671,7 +714,6 @@
             <span class="t-tag cash-only">🔴 ¥1,250 只收現金／感應卡（Suica 無效）</span>
           </div>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>田澤湖 ➔ 角館 (13分) ➔ 盛岡 (50分)</span>
@@ -683,7 +725,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 全程包埋</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 10:30</span>退房搭羽後交通巴士落「JR 田澤湖站」，將大喼鎖入車站儲物櫃。</li>
           <li><span class="time-pill">10:45 – 12:16</span>搭羽後交通<strong>「田澤湖一周線」</strong>：<strong>11:15 潟尻（金色辰子像）停 20 分鐘</strong> ➔ <strong>11:45 御座石神社停 10 分鐘</strong> ➔ 12:16 返抵田澤湖站。</li>
@@ -722,7 +763,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 6 日</span>
           <button class="pin-btn" onclick="pinDay(6)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>盛岡 ➔ 郡山 (1h45m) ➔ 會津若松 (1h05m)</span>
@@ -734,7 +774,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 全程包埋</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 12:30</span>盛岡站搭東北新幹線南下至「郡山站」（1 小時 45 分鐘）➔ 同站轉 JR 磐越西線快速列車（1 小時 5 分鐘）直達「JR 會津若松站」。</li>
           <li><span class="time-pill">13:00 – 17:00</span>酒店寄存行李 ➔ 搭市區周遊巴士「ハイカラさん」遊覽白雪覆蓋之「鶴城（會津若松城）」及懷舊街道「七日町通」。</li>
@@ -770,7 +809,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 7 日</span>
           <button class="pin-btn" onclick="pinDay(7)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>會津若松 ➔ 湯野上溫泉 ➔ 大內宿「猿游號」</span>
@@ -782,7 +820,6 @@
             <span class="t-tag cash-only">🔴 持 ¥2,200 套票＋¥190 實體票（JR Pass 唔包）</span>
           </div>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>會津若松 ➔ 郡山 (1h10m) ➔ JR 大宮站 (1h10m)</span>
@@ -794,7 +831,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 全程包埋</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">08:45 – 09:30</span>會津若松站寄存行李 ➔ 持「¥190 實體票＋大內宿共通割引きっぷ」搭私鐵「會津鐵道」（35 分鐘）抵達茅葺屋頂「湯野上溫泉站」。</li>
           <li><span class="time-pill">09:45 / 10:30</span>出站正前方乘搭<strong>「猿游號（猿游号）」復古接駁巴士</strong>（車程 20 分鐘，<strong>冬季每日運行</strong>，10:05 或 10:50 抵達大內宿入口）。</li>
@@ -832,7 +868,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 8 日</span>
           <button class="pin-btn" onclick="pinDay(8)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>JR 大宮站 ➔ 越後湯澤站（西口步行 3 分鐘到雪の花）</span>
@@ -844,7 +879,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 全程包埋</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">10:00 – 10:55</span>JR 大宮站搭上越新幹線 Toki 號（<strong>僅 55 分鐘</strong>）穿越清水隧道，抵達新潟「越後湯澤站」。</li>
           <li><span class="time-pill">11:15 – 14:45</span>先步行 3 分鐘到「雪の花」寄存大喼 ➔ 逛車站內「CoCoLo 湯澤」食超巨型魚沼越光米「爆彈飯糰（雪ん洞）」、體驗「ぽんしゅ館」¥500 試飲 5 款新潟地酒，並順道確認西口外「雪國觀光舍」翌日集合點位置。</li>
@@ -880,7 +914,6 @@
           <span style="font-size:12px;color:var(--muted);">JR East Pass 第 9 日</span>
           <button class="pin-btn" onclick="pinDay(9)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>越後湯澤西口（09:40報到）➔ 清津峽隧道 ➔ 返西口</span>
@@ -892,7 +925,6 @@
             <span class="t-tag res-req">🟡 已預訂套票・09:40 前報到</span>
           </div>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>越後湯澤 ➔ 高崎 (25分) ➔ JR 輕井澤站 (15分)</span>
@@ -904,7 +936,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 全程包埋</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">07:30 – 09:15</span>於雪之花 2 樓享用和食膳早餐 ➔ <strong>09:15 辦理退房並於 1 樓前台免費寄存大喼</strong>，輕裝步行 3 分鐘平路前往越後湯澤站西口外「雪國觀光舍」。</li>
           <li><span class="time-pill">09:40 – 12:30</span><strong>最遲 09:40 前於「雪國觀光舍」報到領票</strong> ➔ 搭<strong>09:50 直通 Tour Bus（第 1 便）</strong>（10:20 直達清津峽第 1 駐車場），步行入「清津峽溪谷隧道」拍攝雪景水鏡倒影；<strong>12:00 準時於停車場搭回程巴士 ➔ 12:30 返抵越後湯澤站西口</strong>。</li>
@@ -943,7 +974,6 @@
           <span style="font-size:12px;color:var(--gold);font-weight:700;">⚠️ JR East Pass 10日券最後一日</span>
           <button class="pin-btn" onclick="pinDay(10)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>JR 輕井澤站 ➔ JR 上野站（北陸新幹線）</span>
@@ -955,7 +985,6 @@
             <span class="t-tag pass-ok">🟢 JR Pass 最後一日有效</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">09:30 – 12:30</span>漫步「雲場池」冬季雪景倒影、逛「舊輕井澤銀座通」歎<strong>澤村麵包（Sawamura）</strong>早午餐與果醬手信（若往中輕井澤「高原教堂／榆樹街小鎮」，信濃鐵道車程 4 分鐘 ¥260，JR Pass 唔包，拍 Suica 即可）。</li>
           <li><span class="time-pill">13:30 – 14:40</span><strong>（10 日 JR East Pass 最後一日）</strong>輕井澤站搭北陸新幹線（1 小時 5 分鐘）直達「JR 上野站」。</li>
@@ -988,7 +1017,6 @@
           <span style="font-size:12px;color:var(--muted);">市區地鐵全程拍 Samsung Pay 八達通 / Suica</span>
           <button class="pin-btn" onclick="pinDay(11)">📌 釘選為今日焦點</button>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">10:30 – 16:30</span>由上野搭東京地鐵銀座線（12 分鐘，拍 Suica）至銀座／日本橋商圈自由購物、歎精品咖啡與午餐（或往澀谷 Shibuya Sky／表參道）。</li>
           <li><span class="time-pill">17:00 – 21:30</span><strong>平安夜重頭戲：</strong>先漫步「丸之內仲通」香檳金聖誕燈飾，再轉往「六本木新城櫸坂通（Keyakizaka）」欣賞銀白聖誕燈海與東京鐵塔同框夜景（回程可搭地鐵日比谷線由六本木站一程直達上野站，約 28 分鐘）。</li>
@@ -1019,7 +1047,6 @@
           <span style="font-size:12px;color:var(--red);font-weight:700;">🚨 離境退稅生死順序日</span>
           <button class="pin-btn" onclick="pinDay(12)">📌 釘選為今日焦點</button>
         </div>
-
         <div class="transit-pass">
           <div class="tp-route">
             <span>京成上野站 ➔ 成田 T2/T3 站 ➔ T3 海關退稅 ➔ 寄艙</span>
@@ -1031,7 +1058,6 @@
             <span class="t-tag cash-only">🔴 先過海關自助機掃護照・後去捷星寄艙</span>
           </div>
         </div>
-
         <ul class="timeline">
           <li><span class="time-pill">10:30 – 15:15</span>退房寄存行李於上野酒店 ➔ 於阿美橫丁、多慶屋、Parco_ya 作最後手信藥妝衝刺及食午餐（按同一張收據分袋裝好戰利品，切勿於日本境內拆封消耗品）。</li>
           <li><span class="time-pill">15:30 – 17:00</span>返酒店取行李 ➔ 前往「京成上野站」乘<strong>16:00 開出之全車指定席「Skyliner」</strong>（車程 41 分鐘，16:41 抵達成田機場第 2・第 3 候機樓站），步行有蓋通道 15 分鐘抵達 T3。</li>
@@ -1195,64 +1221,40 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 3: 預約編號庫、行前清單、官網連結 & 2026 退稅新制 -->
+  <!-- VIEW 3: 離線預約編號與 QR Code／憑證圖庫、行前清單、官網連結 & 退稅 -->
   <!-- ========================================================= -->
   <div id="view-vault" class="app-view">
 
-    <div class="sec-title">🔐 離線預約編號保險庫（自動儲存於手機瀏覽器）</div>
+    <div class="sec-title">🔐 離線預約編號與 QR Code／憑證圖庫（自動儲存於手機）</div>
     <div class="card" style="margin-bottom:16px;">
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">輸入訂單編號、確認碼或備註後會自動即時儲存，喺新幹線隧道或無訊號環境下都可以隨時一鍵複製。</p>
-      <div id="vaultList">
-        <div class="vault-item">
-          <div class="vault-top"><span>✈️ 航班｜Jetstar GK028 (12/14 01:10) & GK027 (12/25 19:30)</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_flight" placeholder="輸入 Jetstar 6位數訂位代號 (PNR)...">
-            <button class="vault-copy" onclick="copyVault('v_flight')">📋 複製</button>
-          </div>
-        </div>
-        <div class="vault-item">
-          <div class="vault-top"><span>🚄 JR Pass｜NEW JR EAST PASS 東北 10日券 (12/14–12/23)</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_jrpass" placeholder="輸入 Eki-net 取票碼 / 劃位備註...">
-            <button class="vault-copy" onclick="copyVault('v_jrpass')">📋 複製</button>
-          </div>
-        </div>
-        <div class="vault-item">
-          <div class="vault-top"><span>🏮 Day 2–3 住宿｜星野集團 青森屋（連住 2 晚＋專車預約）</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_aomoriya" placeholder="輸入青森屋預約編號 / 專車班次時間...">
-            <button class="vault-copy" onclick="copyVault('v_aomoriya')">📋 複製</button>
-          </div>
-        </div>
-        <div class="vault-item">
-          <div class="vault-top"><span>♨️ Day 8 住宿｜湯けむりの宿 雪の花（12/21 入住・已訂）</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_yukinohana" placeholder="輸入雪の花訂房編號 / 平台名稱...">
-            <button class="vault-copy" onclick="copyVault('v_yukinohana')">📋 複製</button>
-          </div>
-        </div>
-        <div class="vault-item">
-          <div class="vault-top"><span>🚌 Day 9 巴士｜雪國觀光舍 清津峽直通巴士（12/22 09:50 班次）</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_kiyotsu" placeholder="輸入 Select-Type 預約編號（確認已取消 12/23 舊單）...">
-            <button class="vault-copy" onclick="copyVault('v_kiyotsu')">📋 複製</button>
-          </div>
-        </div>
-        <div class="vault-item">
-          <div class="vault-top"><span>🏨 Day 10–11 住宿｜東京上野酒店（12/23–12/25 連住 2 晚・已訂）</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_ueno" placeholder="輸入上野酒店名稱與訂房編號...">
-            <button class="vault-copy" onclick="copyVault('v_ueno')">📋 複製</button>
-          </div>
-        </div>
-        <div class="vault-item">
-          <div class="vault-top"><span>📝 其他日住宿備忘｜D1 青森 / D4 田澤湖 / D5 盛岡 / D6 會津 / D7 大宮 / D9 輕井澤</span></div>
-          <div class="vault-row">
-            <input class="vault-input" data-vkey="v_others" placeholder="記錄其餘 6 晚酒店名稱或確認號...">
-            <button class="vault-copy" onclick="copyVault('v_others')">📋 複製</button>
-          </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+        支援<strong>輸入編號、上傳截圖／車票相片</strong>，或<strong>一鍵將編號生成可掃描 QR Code</strong>（全程離線儲存於 IndexedDB，無訊號都秒開；點擊縮圖可全螢幕白底亮屏給機器掃描）。
+      </p>
+
+      <div class="vault-toolbar">
+        <button class="v-btn qr" onclick="toggleAddVaultForm()">➕ 新增自訂預約 / QR 憑證</button>
+        <div style="display:flex;gap:6px;">
+          <button class="v-btn" onclick="exportVaultBackup()">💾 匯出備份</button>
+          <button class="v-btn" onclick="document.getElementById('importFile').click()">📂 匯入還原</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importVaultBackup(event)">
         </div>
       </div>
+
+      <!-- 新增自訂憑證表單 -->
+      <div class="add-vault-box" id="addVaultBox">
+        <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:8px;">新增自訂憑證（例如：Visit Japan Web QR、退稅 QR、巴士票）</div>
+        <div class="vault-row">
+          <input class="vault-input" id="newVaultTitle" placeholder="項目標題（例：🛂 Visit Japan Web 入境／退稅 QR）">
+        </div>
+        <div class="vault-row">
+          <input class="vault-input" id="newVaultCode" placeholder="輸入編號／網址（可選填，之後亦可上傳圖片）">
+          <button class="v-btn img" onclick="createCustomVaultItem()">✓ 建立</button>
+          <button class="v-btn clear" onclick="toggleAddVaultForm()">取消</button>
+        </div>
+      </div>
+
+      <!-- 動態渲染所有預約憑證卡片 -->
+      <div id="vaultList"></div>
     </div>
 
     <div class="grid-2">
@@ -1344,7 +1346,7 @@
   </button>
   <button class="dock-btn" data-view="view-vault" onclick="switchTab('view-vault', this)">
     <span class="icon">🎫</span>
-    <span class="lbl">預約/退稅</span>
+    <span class="lbl">QR/編號庫</span>
   </button>
   <button class="dock-btn" data-view="view-jp" onclick="switchTab('view-jp', this)">
     <span class="icon">🗣️</span>
@@ -1366,10 +1368,502 @@
   </div>
 </div>
 
+<!-- 全螢幕 QR Code / 憑證圖片掃描彈窗 -->
+<div class="modal-backdrop" id="scanModal" onclick="if(event.target.id==='scanModal')this.classList.remove('open')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-tag" id="scanModalTitle"></div>
+    <img id="scanModalImg" class="scan-img" alt="QR Code / 憑證圖片">
+    <div id="scanModalCode" class="scan-code-box mono"></div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="modal-close" style="background:#0284c7;" onclick="copyScanCode()">📋 複製編號</button>
+      <button class="modal-close" onclick="document.getElementById('scanModal').classList.remove('open')">✕ 關閉亮屏展示</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast">已複製！</div>
 
 <script>
-  // 1. 日文指差卡資料庫 (配合當日情境自動配對)
+  // =========================================================
+  // 1. 純離線 ISO/IEC 18004 QR Code 生成器 (零外部依賴，支援 UTF-8/網址/編號)
+  // =========================================================
+  const QRGen = (() => {
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i;
+      x <<= 1; if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    function polyMul(p, q) {
+      const r = new Uint8Array(p.length + q.length - 1);
+      for (let i = 0; i < p.length; i++)
+        for (let j = 0; j < q.length; j++)
+          r[i + j] ^= EXP[LOG[p[i]] + LOG[q[j]]];
+      return r;
+    }
+    function rsCompute(data, ecLen) {
+      let g = new Uint8Array([1]);
+      for (let i = 0; i < ecLen; i++) g = polyMul(g, new Uint8Array([1, EXP[i]]));
+      const res = new Uint8Array(data.length + ecLen);
+      res.set(data);
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) {
+          for (let j = 0; j < g.length; j++) res[i + j] ^= EXP[LOG[g[j]] + LOG[coef]];
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    const VERSIONS = [
+      null,
+      { size: 21, dataBytes: 19, ecPerBlock: 7, blocks: 1, align: [] },
+      { size: 25, dataBytes: 34, ecPerBlock: 10, blocks: 1, align: [18] },
+      { size: 29, dataBytes: 55, ecPerBlock: 15, blocks: 1, align: [22] },
+      { size: 33, dataBytes: 80, ecPerBlock: 20, blocks: 1, align: [26] },
+      { size: 37, dataBytes: 108, ecPerBlock: 26, blocks: 1, align: [30] },
+      { size: 41, dataBytes: 136, ecPerBlock: 18, blocks: 2, align: [34] }
+    ];
+
+    function encode(text) {
+      const bytes = new TextEncoder().encode(text);
+      let ver = 1;
+      while (ver <= 6 && bytes.length > VERSIONS[ver].dataBytes - 2) ver++;
+      if (ver > 6) throw new Error('文字過長（最多 134 位元組），建議改用截圖上傳');
+
+      const cfg = VERSIONS[ver];
+      const bits = [];
+      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+      pushBits(0b0100, 4); // Byte mode
+      pushBits(bytes.length, 8);
+      bytes.forEach(b => pushBits(b, 8));
+      pushBits(0, Math.min(4, cfg.dataBytes * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const codewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        codewords.push(b);
+      }
+      let padToggle = 0;
+      while (codewords.length < cfg.dataBytes) {
+        codewords.push(padToggle ? 0x11 : 0xEC);
+        padToggle ^= 1;
+      }
+
+      let finalBytes = [];
+      if (cfg.blocks === 1) {
+        const ec = rsCompute(new Uint8Array(codewords), cfg.ecPerBlock);
+        finalBytes = [...codewords, ...ec];
+      } else {
+        const half = cfg.dataBytes / 2;
+        const b1 = codewords.slice(0, half), b2 = codewords.slice(half);
+        const e1 = rsCompute(new Uint8Array(b1), cfg.ecPerBlock);
+        const e2 = rsCompute(new Uint8Array(b2), cfg.ecPerBlock);
+        for (let i = 0; i < half; i++) finalBytes.push(b1[i], b2[i]);
+        for (let i = 0; i < cfg.ecPerBlock; i++) finalBytes.push(e1[i], e2[i]);
+      }
+
+      const N = cfg.size;
+      const grid = Array.from({ length: N }, () => new Int8Array(N)); // 0=empty, 1=dark, -1=light
+      const resv = Array.from({ length: N }, () => new Uint8Array(N));
+
+      const setMod = (r, c, dark) => {
+        if (r >= 0 && r < N && c >= 0 && c < N) { grid[r][c] = dark ? 1 : -1; resv[r][c] = 1; }
+      };
+      const drawFinder = (r0, c0) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const inCenter = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            setMod(r0 + dr, c0 + dc, inOuter && (onBorder || inCenter));
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, N - 7);
+      drawFinder(N - 7, 0);
+
+      for (let i = 8; i < N - 8; i++) {
+        setMod(6, i, i % 2 === 0);
+        setMod(i, 6, i % 2 === 0);
+      }
+      cfg.align.forEach(pos => {
+        for (let dr = -2; dr <= 2; dr++)
+          for (let dc = -2; dc <= 2; dc++)
+            setMod(pos + dr, pos + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+      });
+      setMod(N - 8, 8, true); // Dark module
+
+      // Reserve format areas
+      for (let i = 0; i < 9; i++) { resv[8][i] = 1; resv[i][8] = 1; }
+      for (let i = 0; i < 8; i++) { resv[8][N - 1 - i] = 1; resv[N - 1 - i][8] = 1; }
+
+      // Place data bits (Mask 0: (r + c) % 2 === 0)
+      let bitIdx = 0;
+      const totalBits = finalBytes.length * 8;
+      let upward = true;
+      for (let col = N - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < N; step++) {
+          const r = upward ? N - 1 - step : step;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!resv[r][c]) {
+              let bit = 0;
+              if (bitIdx < totalBits) {
+                bit = (finalBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                bitIdx++;
+              }
+              if ((r + c) % 2 === 0) bit ^= 1; // Mask 0
+              grid[r][c] = bit ? 1 : -1;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      // Format info: EC Level L (01) + Mask 0 (000) -> 0x77C4
+      const fmt = 0x77C4;
+      const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> i) & 1);
+      const c1 = [[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[7,8],[8,8],[8,7],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0]];
+      const c2 = [[8,N-1],[8,N-2],[8,N-3],[8,N-4],[8,N-5],[8,N-6],[8,N-7],[8,N-8],[N-7,8],[N-6,8],[N-5,8],[N-4,8],[N-3,8],[N-2,8],[N-1,8]];
+      for (let i = 0; i < 15; i++) {
+        grid[c1[i][0]][c1[i][1]] = fBits[i] ? 1 : -1;
+        grid[c2[i][0]][c2[i][1]] = fBits[i] ? 1 : -1;
+      }
+
+      const scale = 9, quiet = 4;
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = (N + quiet * 2) * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      for (let r = 0; r < N; r++)
+        for (let c = 0; c < N; c++)
+          if (grid[r][c] === 1) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+      return canvas.toDataURL('image/png');
+    }
+    return { encode };
+  })();
+
+  // =========================================================
+  // 2. IndexedDB 離線預約編號與 QR/圖片儲存庫
+  // =========================================================
+  const PRESET_VAULT_ITEMS = [
+    { id: 'v_flight', title: '✈️ 航班｜Jetstar GK028 (12/14 01:10) & GK027 (12/25 19:30)', placeholder: '輸入 Jetstar 6位數訂位代號 (PNR) 或電子機票號...', custom: false },
+    { id: 'v_jrpass', title: '🚄 JR Pass｜NEW JR EAST PASS 東北 10日券 (12/14–12/23)', placeholder: '輸入 Eki-net 取票碼 / QR 兌換編號...', custom: false },
+    { id: 'v_aomoriya', title: '🏮 Day 2–3 住宿｜星野集團 青森屋（連住 2 晚＋專車預約）', placeholder: '輸入青森屋預約編號 / 接駁專車確認號...', custom: false },
+    { id: 'v_yukinohana', title: '♨️ Day 8 住宿｜湯けむりの宿 雪の花（12/21 入住・已訂）', placeholder: '輸入雪の花訂房編號 / 平台確認碼...', custom: false },
+    { id: 'v_kiyotsu', title: '🚌 Day 9 巴士｜雪國觀光舍 清津峽直通巴士（12/22 09:50 班次）', placeholder: '輸入 Select-Type 預約編號（確認已取消 12/23 舊單）...', custom: false },
+    { id: 'v_ueno', title: '🏨 Day 10–11 住宿｜東京上野酒店（12/23–12/25 連住 2 晚・已訂）', placeholder: '輸入上野酒店名稱與訂房確認號...', custom: false },
+    { id: 'v_others', title: '📝 其他日住宿備忘｜D1 青森 / D4 田澤湖 / D5 盛岡 / D6 會津 / D7 大宮 / D9 輕井澤', placeholder: '記錄其餘 6 晚酒店名稱或確認號...', custom: false }
+  ];
+
+  let vaultDB = null;
+  let vaultState = {}; // { id: { id, title, code, mediaData, mediaType, custom, order } }
+
+  function openVaultDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('Japan2026VaultDB', 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('items')) {
+          db.createObjectStore('items', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = e => { vaultDB = e.target.result; resolve(vaultDB); };
+      req.onerror = e => reject(e.target.error);
+    });
+  }
+
+  function dbPutItem(record) {
+    return new Promise((resolve, reject) => {
+      if (!vaultDB) return resolve();
+      const tx = vaultDB.transaction('items', 'readwrite');
+      tx.objectStore('items').put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = e => reject(e.target.error);
+    });
+  }
+
+  function dbDeleteItem(id) {
+    return new Promise((resolve, reject) => {
+      if (!vaultDB) return resolve();
+      const tx = vaultDB.transaction('items', 'readwrite');
+      tx.objectStore('items').delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = e => reject(e.target.error);
+    });
+  }
+
+  function dbGetAllItems() {
+    return new Promise((resolve, reject) => {
+      if (!vaultDB) return resolve([]);
+      const tx = vaultDB.transaction('items', 'readonly');
+      const req = tx.objectStore('items').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = e => reject(e.target.error);
+    });
+  }
+
+  async function initVault() {
+    try {
+      await openVaultDB();
+      const savedList = await dbGetAllItems();
+      savedList.forEach(item => { vaultState[item.id] = item; });
+
+      // 合併預設項目並遷移舊版 localStorage 文字
+      for (let i = 0; i < PRESET_VAULT_ITEMS.length; i++) {
+        const p = PRESET_VAULT_ITEMS[i];
+        const legacyVal = localStorage.getItem('jp2026_' + p.id) || '';
+        if (!vaultState[p.id]) {
+          vaultState[p.id] = {
+            id: p.id, title: p.title, placeholder: p.placeholder,
+            code: legacyVal, mediaData: '', mediaType: '', custom: false, order: i
+          };
+          if (legacyVal) await dbPutItem(vaultState[p.id]);
+        } else {
+          vaultState[p.id].placeholder = p.placeholder;
+          vaultState[p.id].order = i;
+        }
+      }
+    } catch (err) {
+      // Fallback if IndexedDB blocked in private mode
+      PRESET_VAULT_ITEMS.forEach((p, i) => {
+        vaultState[p.id] = {
+          id: p.id, title: p.title, placeholder: p.placeholder,
+          code: localStorage.getItem('jp2026_' + p.id) || '',
+          mediaData: '', mediaType: '', custom: false, order: i
+        };
+      });
+    }
+    renderVault();
+  }
+
+  function renderVault() {
+    const container = document.getElementById('vaultList');
+    container.innerHTML = '';
+    const items = Object.values(vaultState).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'vault-item' + (item.mediaData ? ' has-media' : '');
+
+      const mediaHtml = item.mediaData ? `
+        <div class="vault-media-box" onclick="openScanModal('${item.id}')">
+          <img class="vault-thumb" src="${item.mediaData}" alt="憑證預覽">
+          <div class="vault-media-info">
+            <span class="vault-media-badge">${item.mediaType === 'qr' ? '📱 已生成離線 QR Code' : '🖼️ 已儲存憑證圖片'}</span>
+            <div class="vault-media-hint">🔍 點擊全螢幕白底亮屏給機器掃描</div>
+            <div class="vault-media-code mono">${escapeHtml(item.code || '（僅儲存圖片憑證）')}</div>
+          </div>
+        </div>
+      ` : '';
+
+      div.innerHTML = `
+        <div class="vault-top">
+          <span>${escapeHtml(item.title)}</span>
+          ${item.custom ? `<button class="vault-del" onclick="removeCustomVaultItem('${item.id}')">🗑 刪除</button>` : ''}
+        </div>
+        <div class="vault-row">
+          <input class="vault-input mono" value="${escapeAttr(item.code)}"
+            placeholder="${escapeAttr(item.placeholder || '輸入預約編號 / 確認碼 / 網址...')}"
+            oninput="onVaultCodeInput('${item.id}', this.value)">
+        </div>
+        <div class="vault-tools">
+          <button class="v-btn" onclick="copyVaultCode('${item.id}')">📋 複製編號</button>
+          <button class="v-btn qr" onclick="generateVaultQR('${item.id}')">📱 文字轉 QR Code</button>
+          <button class="v-btn img" onclick="document.getElementById('file_${item.id}').click()">🖼️ 上傳圖片/截圖</button>
+          <input type="file" id="file_${item.id}" accept="image/*" style="display:none" onchange="handleVaultImageUpload('${item.id}', event)">
+          ${item.mediaData ? `<button class="v-btn clear" onclick="clearVaultMedia('${item.id}')">✕ 移除圖片/QR</button>` : ''}
+        </div>
+        ${mediaHtml}
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  async function onVaultCodeInput(id, val) {
+    if (!vaultState[id]) return;
+    vaultState[id].code = val;
+    localStorage.setItem('jp2026_' + id, val);
+    await dbPutItem(vaultState[id]);
+  }
+
+  function copyVaultCode(id) {
+    const item = vaultState[id];
+    if (item && item.code && item.code.trim()) {
+      copyRawText(item.code.trim());
+    } else {
+      showToast('欄位仲係空嘅，請先輸入編號！');
+    }
+  }
+
+  async function generateVaultQR(id) {
+    const item = vaultState[id];
+    if (!item || !item.code || !item.code.trim()) {
+      showToast('請先喺輸入框填寫編號或網址，再按生成 QR Code！');
+      return;
+    }
+    try {
+      const qrDataUrl = QRGen.encode(item.code.trim());
+      item.mediaData = qrDataUrl;
+      item.mediaType = 'qr';
+      await dbPutItem(item);
+      renderVault();
+      showToast('✅ 已離線生成 QR Code！點擊即可亮屏掃描');
+    } catch (e) {
+      showToast(e.message || '生成 QR Code 失敗');
+    }
+  }
+
+  function handleVaultImageUpload(id, event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = async () => {
+        // 自動壓縮至最大邊長 1200px，保持 QR Code 銳利兼節省空間
+        const maxDim = 1200;
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', 0.85);
+
+        vaultState[id].mediaData = compressed;
+        vaultState[id].mediaType = 'image';
+        await dbPutItem(vaultState[id]);
+        renderVault();
+        showToast('✅ 憑證圖片已離線儲存！');
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function clearVaultMedia(id) {
+    if (!vaultState[id]) return;
+    vaultState[id].mediaData = '';
+    vaultState[id].mediaType = '';
+    await dbPutItem(vaultState[id]);
+    renderVault();
+    showToast('已移除圖片 / QR Code');
+  }
+
+  function toggleAddVaultForm() {
+    document.getElementById('addVaultBox').classList.toggle('open');
+  }
+
+  async function createCustomVaultItem() {
+    const titleInp = document.getElementById('newVaultTitle');
+    const codeInp = document.getElementById('newVaultCode');
+    const title = titleInp.value.trim();
+    if (!title) {
+      showToast('請輸入憑證項目標題！');
+      return;
+    }
+    const id = 'v_custom_' + Date.now();
+    const code = codeInp.value.trim();
+    const newItem = {
+      id, title, placeholder: '輸入編號 / 備註...',
+      code, mediaData: '', mediaType: '', custom: true, order: Date.now()
+    };
+    vaultState[id] = newItem;
+    await dbPutItem(newItem);
+    titleInp.value = '';
+    codeInp.value = '';
+    toggleAddVaultForm();
+    renderVault();
+    showToast('✅ 已新增自訂憑證項目！');
+  }
+
+  async function removeCustomVaultItem(id) {
+    delete vaultState[id];
+    await dbDeleteItem(id);
+    renderVault();
+    showToast('已刪除該自訂項目');
+  }
+
+  // 全螢幕亮屏掃描彈窗
+  let currentScanCode = '';
+  function openScanModal(id) {
+    const item = vaultState[id];
+    if (!item || !item.mediaData) return;
+    currentScanCode = item.code || '';
+    document.getElementById('scanModalTitle').textContent = item.title;
+    document.getElementById('scanModalImg').src = item.mediaData;
+    const codeBox = document.getElementById('scanModalCode');
+    if (currentScanCode.trim()) {
+      codeBox.style.display = 'block';
+      codeBox.textContent = currentScanCode;
+    } else {
+      codeBox.style.display = 'none';
+    }
+    document.getElementById('scanModal').classList.add('open');
+  }
+  function copyScanCode() {
+    if (currentScanCode.trim()) copyRawText(currentScanCode.trim());
+    else showToast('此項目未填寫文字編號');
+  }
+
+  // 匯出 / 匯入 JSON 備份
+  function exportVaultBackup() {
+    const payload = JSON.stringify({ exportedAt: new Date().toISOString(), items: vaultState }, null, 2);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Japan2026_Vault_Backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('💾 已下載備份檔 Japan2026_Vault_Backup.json');
+  }
+
+  function importVaultBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || !parsed.items) throw new Error('格式不符');
+        for (const [id, rec] of Object.entries(parsed.items)) {
+          vaultState[id] = rec;
+          await dbPutItem(rec);
+        }
+        renderVault();
+        showToast('✅ 已成功還原所有編號與 QR／圖片！');
+      } catch (err) {
+        showToast('❌ 備份檔格式錯誤，無法還原');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/"/g, '&quot;');
+  }
+
+  // =========================================================
+  // 3. 日文指差卡資料庫 (配合當日情境自動配對)
+  // =========================================================
   const JP_PHRASES = [
     {
       id: 'luggage',
@@ -1413,7 +1907,6 @@
     }
   ];
 
-  // 2. 渲染日文卡片頁面 & Modal 切換器
   function renderJpCards() {
     const container = document.getElementById('jpCardContainer');
     const switcher = document.getElementById('modalSwitcher');
@@ -1462,15 +1955,16 @@
     copyRawText(JP_PHRASES[currentModalIdx].jp);
   }
 
-  // 3. 今日 / 釘選焦點系統
-  let focusedDay = 8; // 預設先聚焦剛訂好雪之花的 Day 8，可隨時改釘選任何一日
+  // =========================================================
+  // 4. 今日 / 釘選焦點系統與導航控制
+  // =========================================================
+  let focusedDay = 8;
 
   function initFocusDay() {
     const saved = localStorage.getItem('jp2026_pinned_day');
     if (saved) {
       focusedDay = parseInt(saved, 10);
     } else {
-      // 若真實日期在 2026/12/14 - 12/25 之間，自動對應 Day 1 - 12
       const now = new Date();
       const start = new Date('2026-12-14T00:00:00+09:00');
       const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
@@ -1515,9 +2009,7 @@
     });
   }
 
-  function jumpToFocusedCard() {
-    jumpToDay('day-' + focusedDay);
-  }
+  function jumpToFocusedCard() { jumpToDay('day-' + focusedDay); }
 
   function openSosForFocused() {
     let foundIdx = JP_PHRASES.findIndex(p => p.days.includes(focusedDay));
@@ -1525,7 +2017,6 @@
     openModalByIdx(foundIdx);
   }
 
-  // 4. 分頁與卡片控制
   function switchTab(viewId, btn) {
     document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
     document.getElementById(viewId).classList.add('active');
@@ -1548,8 +2039,7 @@
     const card = document.getElementById(dayId);
     if (!card) return;
     card.classList.remove('hidden', 'collapsed');
-    const d = parseInt(card.getAttribute('data-day'), 10);
-    focusedDay = d;
+    focusedDay = parseInt(card.getAttribute('data-day'), 10);
     updateFocusUI();
     card.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1579,25 +2069,6 @@
     });
   }
 
-  // 5. 本地預約編號庫 & 行前清單持久化
-  document.querySelectorAll('.vault-input').forEach(inp => {
-    const key = 'jp2026_' + inp.dataset.vkey;
-    const saved = localStorage.getItem(key);
-    if (saved) inp.value = saved;
-    inp.addEventListener('input', () => {
-      localStorage.setItem(key, inp.value);
-    });
-  });
-
-  function copyVault(vkey) {
-    const inp = document.querySelector(`.vault-input[data-vkey="${vkey}"]`);
-    if (inp && inp.value.trim()) {
-      copyRawText(inp.value.trim());
-    } else {
-      showToast('欄位仲係空嘅，請先輸入編號！');
-    }
-  }
-
   document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
     const key = 'jp2026_' + chk.dataset.key;
     if (localStorage.getItem(key) === '1') {
@@ -1618,10 +2089,11 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 1800);
+    setTimeout(() => t.classList.remove('show'), 2000);
   }
 
-  // 初始化
+  // 初始化所有模組
+  initVault();
   renderJpCards();
   initFocusDay();
 </script>
