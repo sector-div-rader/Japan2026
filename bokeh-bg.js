@@ -1,54 +1,7 @@
-// 1. 立即套用深黑底色與卡片磨砂玻璃樣式
-function injectBaseStyles() {
-  if (document.getElementById("bokeh-bg-style")) return;
-  const style = document.createElement("style");
-  style.id = "bokeh-bg-style";
-  style.textContent = `
-    html {
-      background: #000000 !important;
-    }
-    body {
-      background: transparent !important;
-      position: relative;
-    }
-    #bg-canvas {
-      display: none !important;
-    }
-    #bokeh-webgpu-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      pointer-events: none;
-      display: block;
-    }
-    header {
-      background: rgba(8, 12, 24, 0.55) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    .card, .day-card, .focus-hero, .toolbar, .d-chip, .vault-item,
-    [class*="card"], [class*="panel"], [class*="box"] {
-      background-color: rgba(11, 16, 28, 0.56) !important;
-      background-image: none !important;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-    }
-    .day-header {
-      background: rgba(15, 23, 42, 0.64) !important;
-    }
-  `;
-  document.head.appendChild(style);
-}
-
-injectBaseStyles();
-
 function clampVal(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
 }
 
-// 程式即時生成無縫法線與金屬度貼圖
 function createFloorTextures(THREE, size = 256) {
   const heightData = new Float32Array(size * size);
   const metalData = new Uint8Array(size * size * 4);
@@ -542,7 +495,6 @@ async function initWebGPUBokeh(canvas, onRuntimeFail) {
     emitter.update(0.016, focus);
   }
 
-  // 立即執行首幀渲染測試，確保著色器成功編譯才繼續
   reflection.render();
   pipeline.render();
 
@@ -651,7 +603,6 @@ async function initWebGPUBokeh(canvas, onRuntimeFail) {
   });
 }
 
-// 升級版高擬真 3D 散景＋地面波紋倒影後備引擎（任何裝置 100% 順暢顯示）
 function initFallbackBokeh(oldCanvas) {
   const canvas = document.createElement("canvas");
   canvas.id = "bokeh-webgpu-canvas";
@@ -768,7 +719,6 @@ function initFallbackBokeh(oldCanvas) {
       const [r, g, b] = p.c;
       const a = Math.min(0.9, energy);
 
-      // 實體光斑（含真實鏡頭光圈外亮環）
       const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, coc);
       grad.addColorStop(0, `rgba(${r},${g},${b},${a * 0.85})`);
       grad.addColorStop(0.68, `rgba(${r},${g},${b},${a * 0.95})`);
@@ -779,7 +729,6 @@ function initFallbackBokeh(oldCanvas) {
       ctx.arc(sx, sy, coc, 0, Math.PI * 2);
       ctx.fill();
 
-      // 地面金屬波紋倒影（y > 0 的粒子在地面下方產生鏡像倒影）
       if (p.y > 0.05 && p.y < 7) {
         const rippleX = Math.sin(p.y * 5 + t * 4 + p.seed) * (3 + p.y * 1.5);
         const ry = floorY + p.y * fovScale * 0.88;
