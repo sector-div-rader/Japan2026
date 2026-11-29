@@ -6,13 +6,17 @@
     [79, 216, 255]    // 冰藍
   ];
 
+  let rafId = null;
+  let userPaused = false;
+  let startLoopFn = null;
+  let stopLoopFn = null;
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
 
-  // 預先生成不同景深模糊程度的光斑貼圖，確保手機 60fps 流暢運行
   function buildBokehSprites() {
-    const levels = 5; // 0 = 銳利焦點, 4 = 大光圈散景圓斑
+    const levels = 5;
     const size = 128;
     const half = size / 2;
 
@@ -23,9 +27,8 @@
         c.width = size;
         c.height = size;
         const ctx = c.getContext("2d");
-        const t = lv / (levels - 1); // 0 -> 1
+        const t = lv / (levels - 1);
 
-        // 外層柔和光暈
         const outerGrad = ctx.createRadialGradient(half, half, 0, half, half, half);
         outerGrad.addColorStop(0, `rgba(${r},${g},${b},${0.55 - t * 0.25})`);
         outerGrad.addColorStop(0.55, `rgba(${r},${g},${b},${0.28 - t * 0.08})`);
@@ -33,7 +36,6 @@
         ctx.fillStyle = outerGrad;
         ctx.fillRect(0, 0, size, size);
 
-        // 光圈散景主圓盤 + 亮邊（t 越大，光圈邊緣越明顯）
         const discR = half * (0.38 + t * 0.48);
         const discGrad = ctx.createRadialGradient(half, half, discR * 0.1, half, half, discR);
         if (lv === 0) {
@@ -66,7 +68,6 @@
       document.body.prepend(canvas);
     }
 
-    // 確保畫布與內容層級正確，不被黑底遮擋
     canvas.style.position = "fixed";
     canvas.style.inset = "0";
     canvas.style.width = "100%";
@@ -90,7 +91,8 @@
     function resize() {
       w = window.innerWidth;
       h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = Math.min(w, h) < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -98,7 +100,9 @@
     resize();
     window.addEventListener("resize", resize);
 
-    const MAX_PARTICLES = 520;
+    // 手機自動減量粒子以節省零下雪地電量，桌面保持豐富層次
+    const isMobileInit = Math.min(window.innerWidth, window.innerHeight) < 768;
+    const MAX_PARTICLES = isMobileInit ? 220 : 420;
     const particles = [];
 
     function spawnParticle(p, ox, oy, oz, boost = 1) {
@@ -134,17 +138,32 @@
       particles.push(p);
     }
 
+    // 修正：記錄按下座標，只有真正輕點（位移 < 10px）才觸發光斑爆發，滑動頁面唔再誤觸
     let burstLeft = 0;
     let burstX = 0;
     let burstZ = 0;
+    let downX = 0;
+    let downY = 0;
+
+    window.addEventListener(
+      "pointerdown",
+      (e) => {
+        downX = e.clientX;
+        downY = e.clientY;
+      },
+      { passive: true }
+    );
 
     window.addEventListener(
       "pointerup",
       (e) => {
-        if (e.target.closest("button, a, input, label, .day-header, .modal-box")) return;
+        if (userPaused || document.hidden) return;
+        const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (dist > 10) return;
+        if (e.target.closest("button, a, input, label, .day-header, .modal-box, .vault-media-box, .d-chip, tr.clickable-row")) return;
         burstX = (e.clientX / Math.max(1, w) - 0.5) * 11;
         burstZ = (e.clientY / Math.max(1, h) - 0.5) * 9;
-        burstLeft = 160;
+        burstLeft = isMobileInit ? 70 : 120;
       },
       { passive: true }
     );
@@ -152,11 +171,15 @@
     let lastTime = performance.now();
 
     function render(now) {
+      if (userPaused || document.hidden) {
+        rafId = null;
+        return;
+      }
+
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) * 0.001));
       lastTime = now;
       const t = now * 0.001;
 
-      // 深邃夜空微光漸層底色
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
       const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.35, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
@@ -166,7 +189,6 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // 物理發射源軌跡與相機景深
       const isPortrait = h > w;
       const spanX = isPortrait ? 4.4 : 7.5;
       const spanZ = isPortrait ? 4.2 : 5.8;
@@ -194,7 +216,6 @@
           }
         }
 
-        // 重力與地面反彈
         p.vy -= 8.4 * dt;
         p.vx *= 0.992;
         p.vz *= 0.992;
@@ -218,25 +239,20 @@
 
         if (sx < -80 || sx > w + 80 || sy < -80 || sy > h + 80) continue;
 
-        // 生命週期淡入淡出 + 閃爍
         const u = p.age / p.life;
         const env = Math.min(1, u * 14) * (1 - u * u);
         const twinkle = 0.62 + 0.38 * Math.sin(t * 8.2 + p.seed);
 
-        // 景深散景半徑計算
         const defocus = Math.abs(depth - focusDist);
         const coc = clamp(defocus * 1.65 + p.baseSize * scale * 0.55, 4, 42);
         const blurLevel = clamp(Math.floor((defocus / 9.5) * 4.99), 0, 4);
         const sprite = spriteBank[p.colorIdx][blurLevel];
 
-        // 散景越大能量越分散，但保持清晰可見
         const energy = clamp((13 / (coc * 0.65 + 7)) * env * twinkle, 0.04, 0.95);
 
-        // 1. 繪製空中光斑
         ctx.globalAlpha = energy;
         ctx.drawImage(sprite, sx - coc, sy - coc, coc * 2, coc * 2);
 
-        // 2. 繪製地面金屬／水面波紋倒影
         if (p.y > 0.02 && p.y < 7.5) {
           const ry = floorY + p.y * scale * 0.86;
           if (ry < h + 80) {
@@ -252,11 +268,39 @@
       }
 
       ctx.globalAlpha = 1;
-      requestAnimationFrame(render);
+      rafId = requestAnimationFrame(render);
     }
 
-    requestAnimationFrame(render);
+    startLoopFn = () => {
+      if (userPaused || document.hidden || rafId !== null) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(render);
+    };
+
+    stopLoopFn = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopLoopFn();
+      else startLoopFn();
+    });
+
+    if (!userPaused && localStorage.getItem("jp2026_eco_mode") !== "1") {
+      startLoopFn();
+    }
   }
+
+  window.BokehBG = {
+    setPaused(paused) {
+      userPaused = Boolean(paused);
+      if (userPaused && stopLoopFn) stopLoopFn();
+      else if (!userPaused && startLoopFn) startLoopFn();
+    }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startBokeh);
