@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>2026 日本北東北・越後湯澤・東京 12日11夜冬季度假完全指南</title>
-
 <script type="importmap">
 {
   "imports": {
@@ -18,67 +17,44 @@
 
 <style>
   :root {
-    --bg: #03050a;
-    /* 48% 不透明度深色磨砂玻璃，清晰透出背後 3D 散景光點與鏡面地板倒影 */
-    --glass: rgba(10, 14, 24, 0.48);
-    --glass-header: rgba(10, 14, 24, 0.46);
-    --glass-strong: rgba(12, 18, 32, 0.58);
-    --card-inner: rgba(255, 255, 255, 0.06);
-    --border: rgba(255, 255, 255, 0.16);
-    --border-gold: rgba(251, 191, 36, 0.45);
+    --bg: #060a14;
+    --bg-grad: radial-gradient(circle at 85% 0%, #172554 0%, #0c162d 42%, #060a14 100%);
+    --glass: rgba(16, 24, 42, 0.82);
+    --glass-strong: rgba(22, 33, 56, 0.94);
+    --card-inner: rgba(30, 41, 59, 0.65);
+    --border: rgba(148, 163, 184, 0.18);
+    --border-gold: rgba(251, 191, 36, 0.38);
     --text: #f8fafc;
-    --muted: #cbd5e1;
+    --muted: #94a3b8;
     --accent: #38bdf8;
-    --accent-soft: rgba(56, 189, 248, 0.16);
+    --accent-soft: rgba(56, 189, 248, 0.14);
     --gold: #fbbf24;
-    --gold-soft: rgba(251, 191, 36, 0.16);
+    --gold-soft: rgba(251, 191, 36, 0.14);
     --green: #34d399;
-    --green-soft: rgba(52, 211, 153, 0.16);
+    --green-soft: rgba(52, 211, 153, 0.14);
     --red: #f87171;
-    --red-soft: rgba(248, 113, 113, 0.18);
+    --red-soft: rgba(248, 113, 113, 0.16);
     --purple: #c084fc;
-    --purple-soft: rgba(192, 132, 252, 0.17);
+    --purple-soft: rgba(192, 132, 252, 0.15);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html {
-    background: #03050a;
-    min-height: 100%;
-  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
-    background: transparent;
+    background: var(--bg);
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
     color: var(--text);
     line-height: 1.62;
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
-    overflow-x: hidden;
-    position: relative;
   }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-  /* 固定全屏 3D 散景＋鏡面地板倒影動態背景層（z-index: -1 永不被 body 遮擋，且不攔截點擊） */
-  #bg-canvas {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: -1;
-    pointer-events: none;
-    display: block;
-  }
-
-  /* 確保所有前景內容浮於背景之上 */
-  header, .container {
-    position: relative;
-    z-index: 1;
-  }
-
   /* Header */
   header {
-    background: linear-gradient(160deg, rgba(14, 116, 144, 0.22) 0%, rgba(30, 27, 75, 0.30) 55%, rgba(6, 10, 20, 0.48) 100%);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: linear-gradient(160deg, rgba(14, 116, 144, 0.28) 0%, rgba(30, 27, 75, 0.45) 55%, rgba(6, 10, 20, 0.9) 100%);
+    backdrop-filter: blur(16px);
     padding: 22px 16px 18px;
     border-bottom: 1px solid var(--border);
   }
@@ -86,16 +62,12 @@
   .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .badge {
     font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
-    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,0.35);
-    backdrop-filter: blur(6px);
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,0.3);
   }
   .badge.gold { background: var(--gold-soft); color: var(--gold); border-color: var(--border-gold); }
-  .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.35); }
-  h1 {
-    font-size: 20px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 4px; line-height: 1.35;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92);
-  }
-  .subtitle { color: #e2e8f0; font-size: 12.5px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92); }
+  .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.3); }
+  h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 4px; line-height: 1.35; }
+  .subtitle { color: #cbd5e1; font-size: 12.5px; }
 
   /* View Sections */
   .app-view { display: none; padding-top: 16px; animation: fadeIn 0.2s ease; }
@@ -105,17 +77,14 @@
   .sec-title {
     font-size: 16.5px; font-weight: 800; margin-bottom: 12px;
     display: flex; align-items: center; gap: 8px; color: #fff;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
   }
 
-  /* Live Focus Hero Card (48% 磨砂玻璃) */
+  /* Live Focus Hero Card */
   .focus-hero {
-    background: linear-gradient(135deg, rgba(14, 20, 36, 0.50) 0%, rgba(23, 37, 84, 0.46) 100%);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(23, 37, 84, 0.92) 100%);
     border: 1px solid var(--border-gold);
     border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   }
   .focus-top {
     display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;
@@ -127,13 +96,10 @@
   .focus-nav { display: flex; gap: 6px; }
   .focus-nav button {
     font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
-    background: rgba(255,255,255,0.12); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--text); cursor: pointer;
   }
   .focus-nav button:hover { border-color: var(--gold); color: var(--gold); }
-  .focus-title {
-    font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 6px;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
-  }
+  .focus-title { font-size: 15.5px; font-weight: 800; color: #fff; margin-bottom: 6px; }
   .focus-sub { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
   .focus-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 
@@ -145,13 +111,12 @@
   .day-strip::-webkit-scrollbar { display: none; }
   .d-chip {
     flex-shrink: 0; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 10px;
-    background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    background: var(--glass); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
     transition: 0.15s; text-align: center;
   }
-  .d-chip span { display: block; font-size: 10px; font-weight: 600; opacity: 0.9; }
+  .d-chip span { display: block; font-size: 10px; font-weight: 600; opacity: 0.85; }
   .d-chip.active, .d-chip:hover {
-    background: rgba(56, 189, 248, 0.28); border-color: var(--accent); color: #fff;
+    background: var(--accent-soft); border-color: var(--accent); color: #fff;
   }
   .d-chip.booked-dot { border-bottom: 2px solid var(--green); }
 
@@ -159,8 +124,7 @@
   .toolbar {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
     gap: 8px; margin-bottom: 14px; background: var(--glass); padding: 9px 12px;
-    border-radius: 12px; border: 1px solid var(--border);
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-radius: 12px; border: 1px solid var(--border); backdrop-filter: blur(12px);
   }
   .filter-group, .action-group { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill-btn {
@@ -173,40 +137,33 @@
     border: 1px solid var(--border-gold); background: var(--gold-soft); color: var(--gold); cursor: pointer;
   }
 
-  /* Day Accordion Cards (48% 磨砂玻璃) */
+  /* Day Accordion Cards */
   .day-card {
-    background: var(--glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
-    border-radius: 16px; margin-bottom: 14px; overflow: hidden;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: var(--glass); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px; overflow: hidden;
   }
-  .day-card.pinned-card { border-color: var(--border-gold); box-shadow: 0 0 0 1px rgba(251,191,36,0.32), 0 10px 28px rgba(0,0,0,0.45); }
+  .day-card.pinned-card { border-color: var(--border-gold); box-shadow: 0 0 0 1px rgba(251,191,36,0.2); }
   .day-card.hidden { display: none; }
   .day-header {
-    background: linear-gradient(90deg, rgba(10, 14, 26, 0.45) 0%, rgba(23, 37, 84, 0.38) 100%);
+    background: linear-gradient(90deg, rgba(16, 24, 42, 0.95) 0%, rgba(23, 37, 84, 0.85) 100%);
     padding: 13px 15px; cursor: pointer; user-select: none;
     display: flex; justify-content: space-between; align-items: center; gap: 10px;
   }
   .day-header-left { display: flex; flex-direction: column; gap: 5px; flex: 1; }
-  .day-title {
-    font-size: 15px; font-weight: 800; color: #fff; line-height: 1.35;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.92);
-  }
+  .day-title { font-size: 15px; font-weight: 800; color: #fff; line-height: 1.35; }
   .day-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .weather-pill {
     font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
-    background: var(--purple-soft); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.42);
+    background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192,132,252,0.3);
   }
   .day-stay {
     font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 6px;
-    background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.42);
+    background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.3);
   }
-  .day-stay.pending { background: var(--gold-soft); color: #fde68a; border-color: var(--border-gold); }
+  .day-stay.pending { background: var(--gold-soft); color: var(--gold); border-color: var(--border-gold); }
   .chevron {
     font-size: 12px; color: var(--accent); font-weight: 800; flex-shrink: 0;
-    padding: 5px 9px; border-radius: 8px; background: rgba(56,189,248,0.18);
+    padding: 5px 9px; border-radius: 8px; background: rgba(56,189,248,0.12);
     transition: transform 0.2s;
   }
   .day-card.collapsed .chevron { transform: rotate(-90deg); }
@@ -214,7 +171,7 @@
 
   .day-body { padding: 14px 16px; border-top: 1px solid var(--border); }
   .day-top-bar {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
   }
   .pin-btn {
     font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 7px;
@@ -222,34 +179,29 @@
   }
   .pin-btn.is-pinned { background: var(--gold); color: #060a14; }
 
-  /* Boarding Pass Transit Modules (44% 磨砂玻璃) */
+  /* Boarding Pass Transit Modules */
   .transit-pass {
-    background: rgba(8, 12, 24, 0.44); border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(10, 16, 30, 0.85); border: 1px solid rgba(56, 189, 248, 0.28);
     border-radius: 12px; padding: 10px 13px; margin-bottom: 11px;
   }
   .tp-route {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     font-size: 13.5px; font-weight: 800; color: #fff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
   }
   .tp-time { color: var(--accent); font-size: 13px; }
-  .tp-divider { border-top: 1px dashed rgba(255, 255, 255, 0.25); margin: 7px 0; }
+  .tp-divider { border-top: 1px dashed rgba(148, 163, 184, 0.28); margin: 7px 0; }
   .tp-footer {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 6px; font-size: 12px; color: #e2e8f0;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    gap: 6px; font-size: 12px; color: #cbd5e1;
   }
   .t-tag { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
-  .t-tag.pass-ok { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.42); }
-  .t-tag.cash-only { background: var(--red-soft); color: #fca5a5; border: 1px solid rgba(248,113,113,0.45); }
-  .t-tag.res-req { background: var(--gold-soft); color: #fde68a; border: 1px solid var(--border-gold); }
+  .t-tag.pass-ok { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .t-tag.cash-only { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
+  .t-tag.res-req { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-gold); }
 
   /* Timeline */
-  .timeline { list-style: none; border-left: 2px solid rgba(56, 189, 248, 0.6); padding-left: 15px; margin-left: 5px; }
-  .timeline li {
-    position: relative; margin-bottom: 12px; font-size: 13.5px; color: #f8fafc;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.94);
-  }
+  .timeline { list-style: none; border-left: 2px solid rgba(56, 189, 248, 0.5); padding-left: 15px; margin-left: 5px; }
+  .timeline li { position: relative; margin-bottom: 12px; font-size: 13.5px; color: #e2e8f0; }
   .timeline li:last-child { margin-bottom: 0; }
   .timeline li::before {
     content: ""; position: absolute; left: -20px; top: 6px;
@@ -258,53 +210,45 @@
   }
   .time-pill {
     display: inline-block; font-size: 11.5px; font-weight: 800;
-    color: #fde68a; background: rgba(251, 191, 36, 0.24); border: 1px solid rgba(251, 191, 36, 0.42);
+    color: var(--gold); background: var(--gold-soft);
     padding: 1px 7px; border-radius: 5px; margin-right: 6px;
   }
 
   /* Alert Boxes */
   .alert-box {
     margin-top: 12px; padding: 10px 13px; border-radius: 10px; font-size: 12.8px;
-    background: rgba(251, 191, 36, 0.18); border: 1px solid var(--border-gold); color: #fef3c7;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
+    background: var(--gold-soft); border: 1px solid var(--border-gold); color: #fef3c7;
   }
-  .alert-box.red { background: rgba(248, 113, 113, 0.20); border-color: rgba(248,113,113,0.48); color: #fee2e2; }
-  .alert-box.green { background: rgba(52, 211, 153, 0.20); border-color: rgba(52,211,153,0.48); color: #d1fae5; }
+  .alert-box.red { background: var(--red-soft); border-color: rgba(248,113,113,0.38); color: #fee2e2; }
+  .alert-box.green { background: var(--green-soft); border-color: rgba(52,211,153,0.38); color: #d1fae5; }
 
   /* Action Button Rows */
   .btn-group-label {
     font-size: 11px; font-weight: 700; color: var(--muted);
     margin-top: 12px; margin-bottom: 6px; letter-spacing: 0.4px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   }
   .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
   .mini-btn {
     display: inline-flex; align-items: center; gap: 4px;
     font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px;
-    background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); color: #7dd3fc;
+    background: var(--card-inner); border: 1px solid var(--border); color: var(--accent);
     cursor: pointer; transition: 0.15s;
   }
   .mini-btn:hover { background: var(--accent); color: #060a14; text-decoration: none; }
-  .mini-btn.food { border-color: var(--border-gold); color: #fde68a; }
+  .mini-btn.food { border-color: var(--border-gold); color: var(--gold); }
   .mini-btn.food:hover { background: var(--gold); color: #060a14; }
-  .mini-btn.hotel { border-color: rgba(52,211,153,0.45); color: #6ee7b7; }
+  .mini-btn.hotel { border-color: rgba(52,211,153,0.35); color: var(--green); }
   .mini-btn.hotel:hover { background: var(--green); color: #060a14; }
 
-  /* General Glass Cards & Grid (48% 磨砂玻璃) */
+  /* General Glass Cards & Grid */
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 13px; margin-bottom: 16px; }
   .card {
-    background: var(--glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--glass); backdrop-filter: blur(14px);
     border: 1px solid var(--border); border-radius: 15px; padding: 15px 16px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
-  .card h3 {
-    font-size: 14.5px; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
-  }
-  .info-list { list-style: none; font-size: 13.5px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92); }
-  .info-list li { padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.18); }
+  .card h3 { font-size: 14.5px; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .info-list { list-style: none; font-size: 13.5px; }
+  .info-list li { padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.18); }
   .info-list li:last-child { border-bottom: none; }
 
   /* Enhanced Booking Vault with Image & QR Code */
@@ -313,22 +257,21 @@
     gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
   }
   .vault-item {
-    background: rgba(8, 12, 24, 0.46); border: 1px solid var(--border);
+    background: rgba(10, 16, 30, 0.78); border: 1px solid var(--border);
     border-radius: 12px; padding: 12px 13px; margin-bottom: 11px; transition: 0.15s;
   }
-  .vault-item.has-media { border-color: rgba(52, 211, 153, 0.5); }
+  .vault-item.has-media { border-color: rgba(52, 211, 153, 0.42); }
   .vault-top {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     margin-bottom: 8px; font-size: 13.5px; font-weight: 800; color: #fff;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
   }
   .vault-del {
     font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
-    background: var(--red-soft); border: 1px solid rgba(248,113,113,0.4); color: #fca5a5; cursor: pointer;
+    background: var(--red-soft); border: 1px solid rgba(248,113,113,0.35); color: var(--red); cursor: pointer;
   }
   .vault-row { display: flex; gap: 6px; margin-bottom: 8px; }
   .vault-input {
-    flex: 1; background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+    flex: 1; background: rgba(30, 41, 59, 0.88); border: 1px solid var(--border);
     color: #fff; font-size: 13.5px; padding: 7px 10px; border-radius: 8px; outline: none;
   }
   .vault-input:focus { border-color: var(--gold); }
@@ -338,14 +281,14 @@
   .v-btn {
     display: inline-flex; align-items: center; gap: 4px;
     font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 7px;
-    background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); color: #7dd3fc; cursor: pointer;
+    background: var(--card-inner); border: 1px solid var(--border); color: var(--accent); cursor: pointer;
   }
   .v-btn:hover { background: var(--accent); color: #060a14; }
-  .v-btn.qr { background: var(--gold-soft); border-color: var(--border-gold); color: #fde68a; }
+  .v-btn.qr { background: var(--gold-soft); border-color: var(--border-gold); color: var(--gold); }
   .v-btn.qr:hover { background: var(--gold); color: #060a14; }
-  .v-btn.img { background: var(--green-soft); border-color: rgba(52,211,153,0.4); color: #6ee7b7; }
+  .v-btn.img { background: var(--green-soft); border-color: rgba(52,211,153,0.35); color: var(--green); }
   .v-btn.img:hover { background: var(--green); color: #060a14; }
-  .v-btn.clear { background: var(--red-soft); border-color: rgba(248,113,113,0.35); color: #fca5a5; }
+  .v-btn.clear { background: var(--red-soft); border-color: rgba(248,113,113,0.3); color: var(--red); }
 
   /* Vault Media Preview Box */
   .vault-media-box {
@@ -368,7 +311,7 @@
 
   /* Add Custom Vault Form */
   .add-vault-box {
-    display: none; background: rgba(12, 16, 28, 0.78); border: 1px solid var(--border-gold);
+    display: none; background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border-gold);
     border-radius: 12px; padding: 12px; margin-bottom: 12px;
   }
   .add-vault-box.open { display: block; }
@@ -387,10 +330,8 @@
   .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 9px; margin-bottom: 16px; }
   .ext-link {
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
+    background: var(--glass); border: 1px solid var(--border);
     padding: 11px 13px; border-radius: 11px; font-size: 13px; font-weight: 600; color: var(--text);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
   }
   .ext-link:hover { border-color: var(--accent); text-decoration: none; }
   .ext-link span.tag {
@@ -400,36 +341,29 @@
   .ext-link span.tag.warn { background: var(--gold-soft); color: var(--gold); }
   .ext-link span.tag.ok { background: var(--green-soft); color: var(--green); }
 
-  /* Tables (48% 磨砂玻璃) */
-  .table-wrap {
-    overflow-x: auto; border-radius: 13px; border: 1px solid var(--border); margin-bottom: 16px;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  }
+  /* Tables */
+  .table-wrap { overflow-x: auto; border-radius: 13px; border: 1px solid var(--border); margin-bottom: 16px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--glass); }
-  th, td {
-    padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
-  }
-  th { background: rgba(10, 14, 26, 0.68); color: var(--gold); font-weight: 800; white-space: nowrap; }
+  th, td { padding: 10px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: rgba(10, 16, 30, 0.92); color: var(--gold); font-weight: 800; white-space: nowrap; }
   tr:last-child td { border-bottom: none; }
   tr.clickable-row { cursor: pointer; }
-  tr.clickable-row:hover { background: rgba(56, 189, 248, 0.16); }
+  tr.clickable-row:hover { background: rgba(56, 189, 248, 0.09); }
 
-  /* Japanese Phrase Cards (48% 磨砂玻璃) */
+  /* Japanese Phrase Cards */
   .jp-card {
-    background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
+    background: var(--glass); border: 1px solid var(--border);
     border-radius: 13px; padding: 13px 15px; margin-bottom: 11px;
   }
   .jp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .jp-label { font-size: 12px; color: var(--gold); font-weight: 800; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92); }
+  .jp-label { font-size: 12px; color: var(--gold); font-weight: 800; }
   .jp-actions { display: flex; gap: 6px; }
   .jp-btn {
     font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 7px;
-    border: 1px solid var(--border); background: rgba(15, 23, 42, 0.55); color: #7dd3fc; cursor: pointer;
+    border: 1px solid var(--border); background: var(--card-inner); color: var(--accent); cursor: pointer;
   }
-  .jp-text { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.5; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92); }
-  .jp-zh { font-size: 12px; color: var(--muted); margin-top: 4px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92); }
+  .jp-text { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.5; }
+  .jp-zh { font-size: 12px; color: var(--muted); margin-top: 4px; }
 
   /* Floating SOS Button */
   .sos-fab {
@@ -445,7 +379,7 @@
   /* Bottom App Navigation Dock */
   .bottom-dock {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
-    background: rgba(9, 13, 24, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: rgba(9, 14, 26, 0.94); backdrop-filter: blur(18px);
     border-top: 1px solid var(--border);
     padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
@@ -462,7 +396,7 @@
   /* Fullscreen Modals (Japanese SOS & QR/Image Scanner) */
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 120;
-    background: rgba(4, 7, 15, 0.92); backdrop-filter: blur(10px);
+    background: rgba(4, 7, 15, 0.94); backdrop-filter: blur(8px);
     padding: 16px; align-items: center; justify-content: center;
   }
   .modal-backdrop.open { display: flex; }
@@ -509,9 +443,6 @@
 </style>
 </head>
 <body>
-
-<!-- 100% 離線原生 GPU 加速 3D 物理散景＋鏡面波紋地板倒影動態背景 -->
-<canvas id="bg-canvas"></canvas>
 
 <header>
   <div class="container">
@@ -2189,377 +2120,7 @@
   initVault();
   renderJpCards();
   initFocusDay();
-
-  // =========================================================
-  // 5. 100% 離線原生 3D 物理散景 (Bokeh) ＋ 鏡面波紋地板倒影引擎
-  //    （零 WebGPU / 零外部貼圖依賴，手機直屏橫屏 100% 即開即見）
-  // =========================================================
-  (() => {
-    const canvas = document.getElementById('bg-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) return;
-
-    const PALETTE = [
-      { r: 255, g: 42,  b: 109 }, // #ff2a6d 霓虹粉紅
-      { r: 255, g: 158, b: 61  }, // #ff9e3d 暖橙金
-      { r: 255, g: 242, b: 117 }, // #fff275 亮金黃
-      { r: 79,  g: 216, b: 255 }  // #4fd8ff 冰晶藍
-    ];
-
-    // 預渲染 3 種景深散景光圈貼圖（Sharp 銳利核心 / Medium 中度散景 / Deep 夢幻光環）
-    const SPRITE_SIZE = 128;
-    const HALF = SPRITE_SIZE / 2;
-    const sprites = PALETTE.map(c => {
-      return [0, 1, 2].map(blurTier => {
-        const off = document.createElement('canvas');
-        off.width = off.height = SPRITE_SIZE;
-        const octx = off.getContext('2d');
-        const grad = octx.createRadialGradient(HALF, HALF, 0, HALF, HALF, HALF);
-        if (blurTier === 0) {
-          // 焦點內銳利高光粒子
-          grad.addColorStop(0.0,  `rgba(255, 255, 255, 1.0)`);
-          grad.addColorStop(0.22, `rgba(${c.r}, ${c.g}, ${c.b}, 0.95)`);
-          grad.addColorStop(0.55, `rgba(${c.r}, ${c.g}, ${c.b}, 0.35)`);
-          grad.addColorStop(1.0,  `rgba(${c.r}, ${c.g}, ${c.b}, 0.0)`);
-        } else if (blurTier === 1) {
-          // 中度離焦：經典攝影散景圓盤＋亮邊
-          grad.addColorStop(0.0,  `rgba(${c.r}, ${c.g}, ${c.b}, 0.38)`);
-          grad.addColorStop(0.58, `rgba(${c.r}, ${c.g}, ${c.b}, 0.52)`);
-          grad.addColorStop(0.76, `rgba(${Math.min(255,c.r+45)}, ${Math.min(255,c.g+45)}, ${Math.min(255,c.b+45)}, 0.78)`);
-          grad.addColorStop(0.88, `rgba(${c.r}, ${c.g}, ${c.b}, 0.25)`);
-          grad.addColorStop(1.0,  `rgba(${c.r}, ${c.g}, ${c.b}, 0.0)`);
-        } else {
-          // 深度離焦：大光圈空心光環（Bokeh Ring）
-          grad.addColorStop(0.0,  `rgba(${c.r}, ${c.g}, ${c.b}, 0.14)`);
-          grad.addColorStop(0.62, `rgba(${c.r}, ${c.g}, ${c.b}, 0.28)`);
-          grad.addColorStop(0.82, `rgba(${c.r}, ${c.g}, ${c.b}, 0.58)`);
-          grad.addColorStop(0.93, `rgba(${c.r}, ${c.g}, ${c.b}, 0.15)`);
-          grad.addColorStop(1.0,  `rgba(${c.r}, ${c.g}, ${c.b}, 0.0)`);
-        }
-        octx.fillStyle = grad;
-        octx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
-        return off;
-      });
-    });
-
-    let W = window.innerWidth;
-    let H = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
-    function resize() {
-      W = window.innerWidth;
-      H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // 3D 相機參數（俯視鏡面地板 y = 0）
-    const CAM = { x: 0, y: 11.5, z: 24.0 };
-    const LOOK = { x: 0, y: 1.4, z: 0 };
-    // 預先計算相機基底向量
-    const fwd = (() => {
-      const dx = LOOK.x - CAM.x, dy = LOOK.y - CAM.y, dz = LOOK.z - CAM.z;
-      const len = Math.hypot(dx, dy, dz);
-      return { x: dx / len, y: dy / len, z: dz / len };
-    })();
-    const right = (() => {
-      // cross(fwd, (0,1,0))
-      const rx = -fwd.z, ry = 0, rz = fwd.x;
-      const len = Math.hypot(rx, ry, rz);
-      return { x: rx / len, y: 0, z: rz / len };
-    })();
-    const up = {
-      x: right.y * fwd.z - right.z * fwd.y,
-      y: right.z * fwd.x - right.x * fwd.z,
-      z: right.x * fwd.y - right.y * fwd.x
-    };
-
-    function project3D(wx, wy, wz) {
-      const vx = wx - CAM.x;
-      const vy = wy - CAM.y;
-      const vz = wz - CAM.z;
-      const cz = vx * fwd.x + vy * fwd.y + vz * fwd.z;
-      if (cz <= 0.5) return null;
-      const cx = vx * right.x + vy * right.y + vz * right.z;
-      const cy = vx * up.x + vy * up.y + vz * up.z;
-      // 依直屏／橫屏自動調節焦距，確保兩者都有寬廣視野
-      const focal = Math.min(W, H) * (W < H ? 1.35 : 1.55);
-      const sx = W * 0.5 + (cx / cz) * focal;
-      const sy = H * 0.52 - (cy / cz) * focal;
-      return { sx, sy, cz, focal };
-    }
-
-    // 粒子池配置
-    const MAX_P = 420;
-    const pX = new Float32Array(MAX_P);
-    const pY = new Float32Array(MAX_P);
-    const pZ = new Float32Array(MAX_P);
-    const vX = new Float32Array(MAX_P);
-    const vY = new Float32Array(MAX_P);
-    const vZ = new Float32Array(MAX_P);
-    const age = new Float32Array(MAX_P);
-    const life = new Float32Array(MAX_P);
-    const sizeArr = new Float32Array(MAX_P);
-    const phase = new Float32Array(MAX_P);
-    const colIdx = new Uint8Array(MAX_P);
-    let cursor = 0;
-
-    const emitter = { x: 0, y: 2.2, z: 0 };
-    const lastEmitter = { x: 0, y: 2.2, z: 0 };
-    const goal = { x: 0, y: 2.2, z: 0 };
-    let carry = 0;
-
-    function freeSlot() {
-      for (let t = 0; t < MAX_P; t++) {
-        const i = (cursor + t) % MAX_P;
-        if (life[i] <= 0) {
-          cursor = i + 1;
-          return i;
-        }
-      }
-      return -1;
-    }
-
-    function spawnParticle(i, ox, oy, oz, cvx, cvy, cvz, isBurst) {
-      pX[i] = ox;
-      pY[i] = oy;
-      pZ[i] = oz;
-      if (isBurst) {
-        const u = 2 * Math.random() - 1;
-        const theta = Math.random() * Math.PI * 2;
-        const f = Math.sqrt(1 - u * u);
-        const spd = 2.5 + Math.random() * 6.5;
-        vX[i] = f * Math.cos(theta) * spd;
-        vY[i] = Math.abs(u) * spd * 1.15 + 1.5;
-        vZ[i] = f * Math.sin(theta) * spd;
-      } else {
-        const tilt = Math.acos(1 - Math.random() * 0.45);
-        const turn = Math.random() * Math.PI * 2;
-        const spd = 2.2 + Math.random() * 3.4;
-        vX[i] = Math.sin(tilt) * Math.cos(turn) * spd + cvx * 0.25;
-        vY[i] = Math.cos(tilt) * spd + cvy * 0.2;
-        vZ[i] = Math.sin(tilt) * Math.sin(turn) * spd + cvz * 0.25;
-      }
-      age[i] = 0;
-      life[i] = 2.2 + Math.random() * 4.8;
-      sizeArr[i] = 0.22 + Math.pow(Math.random(), 1.6) * 0.46;
-      phase[i] = Math.random() * Math.PI * 2;
-      colIdx[i] = Math.floor(Math.random() * PALETTE.length);
-    }
-
-    function triggerBurst(wx, wy, wz, count) {
-      for (let k = 0; k < count; k++) {
-        const slot = freeSlot();
-        if (slot < 0) break;
-        spawnParticle(slot, wx, wy, wz, 0, 0, 0, true);
-      }
-    }
-
-    // 預先撒入一批初始粒子，確保載入第 0.1 秒畫面已經有滿滿光點與倒影
-    for (let k = 0; k < 140; k++) {
-      const slot = freeSlot();
-      if (slot >= 0) {
-        spawnParticle(
-          slot,
-          (Math.random() - 0.5) * 14,
-          0.3 + Math.random() * 4.5,
-          (Math.random() - 0.5) * 10,
-          0, 0, 0, false
-        );
-        age[slot] = Math.random() * life[slot] * 0.6;
-      }
-    }
-
-    // 手指 / 滑鼠互動控制
-    let lastPointerTime = -9999;
-    let downX = 0, downY = 0;
-
-    function pointerToWorld(clientX, clientY) {
-      const nx = (clientX / W) * 2 - 1;
-      const ny = 1 - (clientY / H) * 2;
-      const spreadX = W < H ? 8.5 : 13.5;
-      goal.x = nx * spreadX;
-      goal.y = 2.2 + Math.max(-0.5, ny * 2.2);
-      goal.z = -ny * 5.5;
-      lastPointerTime = performance.now();
-    }
-
-    window.addEventListener('pointermove', e => pointerToWorld(e.clientX, e.clientY), { passive: true });
-    window.addEventListener('pointerdown', e => {
-      downX = e.clientX;
-      downY = e.clientY;
-      pointerToWorld(e.clientX, e.clientY);
-    }, { passive: true });
-    window.addEventListener('pointerup', e => {
-      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 12) {
-        triggerBurst(emitter.x, emitter.y, emitter.z, 110);
-      }
-    }, { passive: true });
-
-    let seconds = 0;
-    const FOCUS_DIST = 25.0; // 相機對焦平面距離
-    const GRAVITY = 8.8;
-
-    function renderFrame(dt, now) {
-      seconds += dt;
-
-      // 1. 繪製深邃夜空與鏡面地板微光底色
-      ctx.globalCompositeOperation = 'source-over';
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      bgGrad.addColorStop(0.0, '#04060e');
-      bgGrad.addColorStop(0.52, '#090d1e');
-      bgGrad.addColorStop(0.60, '#050814'); // 鏡面地板地平線分界
-      bgGrad.addColorStop(1.0, '#020308');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // 2. 更新發射器位置（閒置 2.2 秒後自動寬幅「∞」字全屏巡航）
-      if (now - lastPointerTime > 2200) {
-        const t = seconds * 0.55;
-        const ampX = W < H ? 7.8 : 12.5;
-        goal.x = Math.sin(t) * ampX;
-        goal.y = 2.3 + Math.sin(t * 1.7) * 0.65;
-        goal.z = Math.sin(t * 2.0) * 4.8;
-      }
-
-      const followAlpha = 1 - Math.exp(-6.0 * dt);
-      emitter.x += (goal.x - emitter.x) * followAlpha;
-      emitter.y += (goal.y - emitter.y) * followAlpha;
-      emitter.z += (goal.z - emitter.z) * followAlpha;
-
-      const cvx = (emitter.x - lastEmitter.x) / (dt || 0.016);
-      const cvy = (emitter.y - lastEmitter.y) / (dt || 0.016);
-      const cvz = (emitter.z - lastEmitter.z) / (dt || 0.016);
-
-      // 每秒生成 85 顆發光散景粒子
-      carry += 85 * dt;
-      const spawnCount = Math.floor(carry);
-      carry -= spawnCount;
-      for (let k = 0; k < spawnCount; k++) {
-        const slot = freeSlot();
-        if (slot < 0) break;
-        const frac = (k + 1) / (spawnCount || 1);
-        spawnParticle(
-          slot,
-          lastEmitter.x + (emitter.x - lastEmitter.x) * frac,
-          lastEmitter.y + (emitter.y - lastEmitter.y) * frac,
-          lastEmitter.z + (emitter.z - lastEmitter.z) * frac,
-          cvx, cvy, cvz, false
-        );
-      }
-      lastEmitter.x = emitter.x;
-      lastEmitter.y = emitter.y;
-      lastEmitter.z = emitter.z;
-
-      // 3. 啟用加法混合模式（Add / Lighter）繪製鏡面地板倒影與上方散景光點
-      ctx.globalCompositeOperation = 'lighter';
-
-      // 先畫發射器正下方鏡面地板上的柔和光暈
-      const floorSpot = project3D(emitter.x, 0.02, emitter.z);
-      if (floorSpot) {
-        const spotR = (3.4 / floorSpot.cz) * floorSpot.focal;
-        const sGrad = ctx.createRadialGradient(floorSpot.sx, floorSpot.sy, 0, floorSpot.sx, floorSpot.sy, spotR);
-        sGrad.addColorStop(0, 'rgba(255, 130, 180, 0.16)');
-        sGrad.addColorStop(0.5, 'rgba(79, 216, 255, 0.07)');
-        sGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = sGrad;
-        ctx.beginPath();
-        ctx.arc(floorSpot.sx, floorSpot.sy, spotR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      for (let i = 0; i < MAX_P; i++) {
-        if (life[i] <= 0) continue;
-        age[i] += dt;
-        const u = age[i] / life[i];
-        if (u >= 1) {
-          life[i] = 0;
-          continue;
-        }
-
-        // 重力與鏡面地板碰撞彈跳
-        vY[i] -= GRAVITY * dt;
-        let nx = pX[i] + vX[i] * dt;
-        let ny = pY[i] + vY[i] * dt;
-        let nz = pZ[i] + vZ[i] * dt;
-
-        const rBase = sizeArr[i] * (1 - u * 0.65);
-        if (ny < rBase * 0.5) {
-          ny = rBase * 0.5;
-          vY[i] = -vY[i] * 0.58;
-          if (vY[i] < 0.35) vY[i] = 0;
-          vX[i] *= 0.94;
-          vZ[i] *= 0.94;
-        }
-        pX[i] = nx;
-        pY[i] = ny;
-        pZ[i] = nz;
-
-        // 閃爍強度計算
-        const fadeIn = Math.min(1, age[i] / 0.12);
-        const fadeOut = Math.pow(1 - u, 1.35);
-        const spark = 0.55 + 0.45 * Math.sin(seconds * 7.5 + phase[i]);
-        const alpha = fadeIn * fadeOut * (0.55 + 0.45 * spark * spark);
-        if (alpha <= 0.02) continue;
-
-        const spriteSet = sprites[colIdx[i]];
-
-        // --- A. 繪製鏡面波紋地板倒影 (y = -ny) ---
-        // 加入波紋橫向折射偏移，還原法線貼圖金屬水面質感
-        const rippleX = Math.sin(nz * 1.6 + seconds * 2.4 + phase[i]) * (0.14 + ny * 0.06);
-        const refProj = project3D(nx + rippleX, -ny, nz);
-        if (refProj && refProj.sx > -120 && refProj.sx < W + 120 && refProj.sy > -120 && refProj.sy < H + 120) {
-          const refDistBlur = Math.abs(refProj.cz - FOCUS_DIST) * 0.028 + ny * 0.09;
-          const refRadius = ((rBase + refDistBlur) / refProj.cz) * refProj.focal * 1.45;
-          const refAlpha = alpha * Math.exp(-ny * 0.24) * 0.46;
-          if (refAlpha > 0.015 && refRadius > 1.5) {
-            ctx.globalAlpha = Math.min(0.85, refAlpha);
-            // 倒影固定用較柔和嘅散景貼圖（Tier 1 或 2）
-            const refSprite = ny > 1.8 ? spriteSet[2] : spriteSet[1];
-            ctx.drawImage(refSprite, refProj.sx - refRadius, refProj.sy - refRadius, refRadius * 2, refRadius * 2);
-          }
-        }
-
-        // --- B. 繪製真實 3D 散景光點 (y = +ny) ---
-        const proj = project3D(nx, ny, nz);
-        if (proj && proj.sx > -140 && proj.sx < W + 140 && proj.sy > -140 && proj.sy < H + 140) {
-          const focusDiff = Math.abs(proj.cz - FOCUS_DIST);
-          const blurSpread = focusDiff * 0.032;
-          const drawR = ((rBase + blurSpread) / proj.cz) * proj.focal * 1.35;
-          if (drawR > 1.2) {
-            const tier = focusDiff < 3.5 ? 0 : (focusDiff < 8.5 ? 1 : 2);
-            // 離焦越遠光圈越大、單點亮度適度攤薄，呈現真實攝影散景層次
-            const bokehGain = tier === 0 ? 1.0 : (tier === 1 ? 0.85 : 0.72);
-            ctx.globalAlpha = Math.min(1.0, alpha * bokehGain);
-            ctx.drawImage(spriteSet[tier], proj.sx - drawR, proj.sy - drawR, drawR * 2, drawR * 2);
-          }
-        }
-      }
-      ctx.globalAlpha = 1.0;
-    }
-
-    // 慳電 36fps 限幀＋背景分頁自動休眠
-    const INTERVAL = 1000 / 36;
-    let lastTime = performance.now();
-    function loop(now) {
-      requestAnimationFrame(loop);
-      if (document.hidden) {
-        lastTime = now;
-        return;
-      }
-      const elapsed = now - lastTime;
-      if (elapsed < INTERVAL) return;
-      const dt = Math.min(elapsed, 100) / 1000;
-      lastTime = now - (elapsed % INTERVAL);
-      renderFrame(dt, now);
-    }
-    requestAnimationFrame(loop);
-  })();
 </script>
+<script type="module" src="./bokeh-bg.js"></script>
 </body>
 </html>
