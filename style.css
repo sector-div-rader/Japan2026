@@ -1,23 +1,23 @@
 :root {
   --bg: #060a14;
   --bg-grad: radial-gradient(circle at 85% 0%, #172554 0%, #0c162d 42%, #060a14 100%);
-  --glass: rgba(16, 24, 42, 0.35);
-  --glass-strong: rgba(22, 33, 56, 0.55);
-  --card-inner: rgba(30, 41, 59, 0.35);
-  --border: rgba(148, 163, 184, 0.18);
-  --border-gold: rgba(251, 191, 36, 0.38);
+  --glass: rgba(16, 24, 42, 0.18);
+  --glass-strong: rgba(22, 33, 56, 0.35);
+  --card-inner: rgba(30, 41, 59, 0.24);
+  --border: rgba(148, 163, 184, 0.24);
+  --border-gold: rgba(251, 191, 36, 0.45);
   --text: #f8fafc;
-  --muted: #94a3b8;
+  --muted: #e2e8f0;
   --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-soft: rgba(56, 189, 248, 0.18);
   --gold: #fbbf24;
-  --gold-soft: rgba(251, 191, 36, 0.14);
+  --gold-soft: rgba(251, 191, 36, 0.18);
   --green: #34d399;
-  --green-soft: rgba(52, 211, 153, 0.14);
+  --green-soft: rgba(52, 211, 153, 0.18);
   --red: #f87171;
-  --red-soft: rgba(248, 113, 113, 0.16);
+  --red-soft: rgba(248, 113, 113, 0.20);
   --purple: #c084fc;
-  --purple-soft: rgba(192, 132, 252, 0.15);
+  --purple-soft: rgba(192, 132, 252, 0.20);
 }
 
 * {
@@ -49,7 +49,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   display: block;
 }
@@ -67,16 +67,25 @@ a:hover {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* 強化高透明卡片下的文字陰影，確保背景光斑飄過時依然清晰 */
+header, .focus-hero, .day-card, .card, .jp-card, .table-wrap, .ext-link, .toolbar {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.65);
+}
+
 /* Header */
 header {
-  background: linear-gradient(160deg, rgba(14, 116, 144, 0.15) 0%, rgba(30, 27, 75, 0.30) 55%, rgba(6, 10, 20, 0.42) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(160deg, rgba(14, 116, 144, 0.10) 0%, rgba(30, 27, 75, 0.16) 55%, rgba(6, 10, 20, 0.26) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   padding: 22px 16px 18px;
   border-bottom: 1px solid var(--border);
 }
 
 .container {
+  position: relative;
+  z-index: 1;
   max-width: 920px;
   margin: 0 auto;
   padding: 0 14px;
@@ -96,7 +105,7 @@ header {
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgba(56, 189, 248, 0.35);
 }
 
 .badge.gold {
@@ -108,7 +117,7 @@ header {
 .badge.green {
   background: var(--green-soft);
   color: var(--green);
-  border-color: rgba(52, 211, 153, 0.3);
+  border-color: rgba(52, 211, 153, 0.35);
 }
 
 h1 {
@@ -120,7 +129,7 @@ h1 {
 }
 
 .subtitle {
-  color: #cbd5e1;
+  color: #e2e8f0;
   font-size: 12.5px;
 }
 
@@ -148,18 +157,19 @@ h1 {
   align-items: center;
   gap: 8px;
   color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 /* Live Focus Hero Card */
 .focus-hero {
-  background: linear-gradient(135deg, rgba(22, 33, 56, 0.42) 0%, rgba(23, 37, 84, 0.72) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(135deg, rgba(22, 33, 56, 0.24) 0%, rgba(23, 37, 84, 0.24) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border-gold);
   border-radius: 16px;
   padding: 14px 16px;
   margin-bottom: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 
 .focus-top {
@@ -178,6 +188,7 @@ h1 {
   padding: 2px 9px;
   border-radius: 6px;
   letter-spacing: 0.3px;
+  text-shadow: none;
 }
 
 .focus-nav {
@@ -243,20 +254,21 @@ h1 {
   padding: 6px 11px;
   border-radius: 10px;
   background: var(--glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border);
   color: var(--muted);
   cursor: pointer;
   transition: 0.15s;
   text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 .d-chip span {
   display: block;
   font-size: 10px;
   font-weight: 600;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .d-chip.active,
@@ -282,8 +294,8 @@ h1 {
   padding: 9px 12px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .filter-group,
@@ -308,6 +320,7 @@ h1 {
   background: var(--accent);
   color: #060a14;
   border-color: var(--accent);
+  text-shadow: none;
 }
 
 .ctrl-btn {
@@ -324,8 +337,8 @@ h1 {
 /* Day Accordion Cards */
 .day-card {
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border);
   border-radius: 16px;
   margin-bottom: 14px;
@@ -334,7 +347,7 @@ h1 {
 
 .day-card.pinned-card {
   border-color: var(--border-gold);
-  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.2);
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.25);
 }
 
 .day-card.hidden {
@@ -342,7 +355,7 @@ h1 {
 }
 
 .day-header {
-  background: linear-gradient(90deg, rgba(16, 24, 42, 0.34) 0%, rgba(23, 37, 84, 0.65) 100%);
+  background: linear-gradient(90deg, rgba(16, 24, 42, 0.22) 0%, rgba(23, 37, 84, 0.20) 100%);
   padding: 13px 15px;
   cursor: pointer;
   user-select: none;
@@ -380,7 +393,7 @@ h1 {
   border-radius: 6px;
   background: var(--purple-soft);
   color: var(--purple);
-  border: 1px solid rgba(192, 132, 252, 0.3);
+  border: 1px solid rgba(192, 132, 252, 0.35);
 }
 
 .day-stay {
@@ -390,7 +403,7 @@ h1 {
   border-radius: 6px;
   background: var(--green-soft);
   color: var(--green);
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
 .day-stay.pending {
@@ -406,7 +419,7 @@ h1 {
   flex-shrink: 0;
   padding: 5px 9px;
   border-radius: 8px;
-  background: rgba(56, 189, 248, 0.12);
+  background: rgba(56, 189, 248, 0.14);
   transition: transform 0.2s;
 }
 
@@ -444,12 +457,13 @@ h1 {
 .pin-btn.is-pinned {
   background: var(--gold);
   color: #060a14;
+  text-shadow: none;
 }
 
 /* Boarding Pass Transit Modules */
 .transit-pass {
-  background: rgba(10, 16, 30, 0.40);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(10, 16, 30, 0.24);
+  border: 1px solid rgba(56, 189, 248, 0.32);
   border-radius: 12px;
   padding: 10px 13px;
   margin-bottom: 11px;
@@ -471,7 +485,7 @@ h1 {
 }
 
 .tp-divider {
-  border-top: 1px dashed rgba(148, 163, 184, 0.28);
+  border-top: 1px dashed rgba(148, 163, 184, 0.32);
   margin: 7px 0;
 }
 
@@ -482,7 +496,7 @@ h1 {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 .t-tag {
@@ -495,13 +509,13 @@ h1 {
 .t-tag.pass-ok {
   background: var(--green-soft);
   color: var(--green);
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
 .t-tag.cash-only {
   background: var(--red-soft);
   color: var(--red);
-  border: 1px solid rgba(248, 113, 113, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.38);
 }
 
 .t-tag.res-req {
@@ -513,7 +527,7 @@ h1 {
 /* Timeline */
 .timeline {
   list-style: none;
-  border-left: 2px solid rgba(56, 189, 248, 0.5);
+  border-left: 2px solid rgba(56, 189, 248, 0.55);
   padding-left: 15px;
   margin-left: 5px;
 }
@@ -522,7 +536,7 @@ h1 {
   position: relative;
   margin-bottom: 12px;
   font-size: 13.5px;
-  color: #e2e8f0;
+  color: #f1f5f9;
 }
 
 .timeline li:last-child {
@@ -558,20 +572,20 @@ h1 {
   padding: 10px 13px;
   border-radius: 10px;
   font-size: 12.8px;
-  background: var(--gold-soft);
+  background: rgba(251, 191, 36, 0.16);
   border: 1px solid var(--border-gold);
   color: #fef3c7;
 }
 
 .alert-box.red {
-  background: var(--red-soft);
-  border-color: rgba(248, 113, 113, 0.38);
+  background: rgba(248, 113, 113, 0.18);
+  border-color: rgba(248, 113, 113, 0.42);
   color: #fee2e2;
 }
 
 .alert-box.green {
-  background: var(--green-soft);
-  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
   color: #d1fae5;
 }
 
@@ -610,6 +624,7 @@ h1 {
   background: var(--accent);
   color: #060a14;
   text-decoration: none;
+  text-shadow: none;
 }
 
 .mini-btn.food {
@@ -620,16 +635,18 @@ h1 {
 .mini-btn.food:hover {
   background: var(--gold);
   color: #060a14;
+  text-shadow: none;
 }
 
 .mini-btn.hotel {
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.4);
   color: var(--green);
 }
 
 .mini-btn.hotel:hover {
   background: var(--green);
   color: #060a14;
+  text-shadow: none;
 }
 
 /* General Glass Cards & Grid */
@@ -642,8 +659,8 @@ h1 {
 
 .card {
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border);
   border-radius: 15px;
   padding: 15px 16px;
@@ -665,7 +682,7 @@ h1 {
 
 .info-list li {
   padding: 6px 0;
-  border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.24);
 }
 
 .info-list li:last-child {
@@ -685,7 +702,7 @@ h1 {
 }
 
 .vault-item {
-  background: rgba(10, 16, 30, 0.40);
+  background: rgba(10, 16, 30, 0.22);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 12px 13px;
@@ -694,7 +711,7 @@ h1 {
 }
 
 .vault-item.has-media {
-  border-color: rgba(52, 211, 153, 0.42);
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
 .vault-top {
@@ -727,7 +744,7 @@ h1 {
 
 .vault-input {
   flex: 1;
-  background: rgba(30, 41, 59, 0.88);
+  background: rgba(15, 23, 42, 0.45);
   border: 1px solid var(--border);
   color: #fff;
   font-size: 13.5px;
@@ -764,6 +781,7 @@ h1 {
 .v-btn:hover {
   background: var(--accent);
   color: #060a14;
+  text-shadow: none;
 }
 
 .v-btn.qr {
@@ -775,22 +793,24 @@ h1 {
 .v-btn.qr:hover {
   background: var(--gold);
   color: #060a14;
+  text-shadow: none;
 }
 
 .v-btn.img {
   background: var(--green-soft);
-  border-color: rgba(52, 211, 153, 0.35);
+  border-color: rgba(52, 211, 153, 0.38);
   color: var(--green);
 }
 
 .v-btn.img:hover {
   background: var(--green);
   color: #060a14;
+  text-shadow: none;
 }
 
 .v-btn.clear {
   background: var(--red-soft);
-  border-color: rgba(248, 113, 113, 0.3);
+  border-color: rgba(248, 113, 113, 0.35);
   color: var(--red);
 }
 
@@ -807,6 +827,7 @@ h1 {
   gap: 12px;
   cursor: pointer;
   border: 2px solid var(--green);
+  text-shadow: none;
 }
 
 .vault-thumb {
@@ -851,7 +872,7 @@ h1 {
 /* Add Custom Vault Form */
 .add-vault-box {
   display: none;
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 23, 42, 0.55);
   border: 1px solid var(--border-gold);
   border-radius: 12px;
   padding: 12px;
@@ -882,7 +903,7 @@ h1 {
 
 .chk-item.done span {
   text-decoration: line-through;
-  color: var(--muted);
+  color: #94a3b8;
 }
 
 /* Links Grid */
@@ -898,8 +919,8 @@ h1 {
   justify-content: space-between;
   align-items: center;
   background: var(--glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border);
   padding: 11px 13px;
   border-radius: 11px;
@@ -940,8 +961,8 @@ h1 {
   border: 1px solid var(--border);
   margin-bottom: 16px;
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 table {
@@ -960,7 +981,7 @@ td {
 }
 
 th {
-  background: rgba(10, 16, 30, 0.40);
+  background: rgba(10, 16, 30, 0.28);
   color: var(--gold);
   font-weight: 800;
   white-space: nowrap;
@@ -975,14 +996,14 @@ tr.clickable-row {
 }
 
 tr.clickable-row:hover {
-  background: rgba(56, 189, 248, 0.09);
+  background: rgba(56, 189, 248, 0.12);
 }
 
 /* Japanese Phrase Cards */
 .jp-card {
   background: var(--glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   border: 1px solid var(--border);
   border-radius: 13px;
   padding: 13px 15px;
@@ -1064,9 +1085,9 @@ tr.clickable-row:hover {
   left: 0;
   right: 0;
   z-index: 90;
-  background: rgba(9, 14, 26, 0.9);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(9, 14, 26, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
   padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
   display: grid;
