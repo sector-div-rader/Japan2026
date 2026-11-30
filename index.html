@@ -8,26 +8,49 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>2026 日本北東北・越後湯澤・東京 12日11夜冬季度假完全指南</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="stylesheet" href="./style.css?v=20261130">
+<link rel="stylesheet" href="./style.css?v=20261130b">
 </head>
 <body>
 
-<header>
+<header class="site-header">
   <div class="container">
-    <div class="badge-row">
-      <span class="badge">2026/12/14 – 12/25（12日11夜）</span>
-      <span class="badge green">已訂：青森大和・青森屋・盛岡里士滿・雪の花・上野燦路都</span>
-      <span class="badge gold">JR EAST PASS 東北 10日券 (12/14–12/23)</span>
+    <div class="header-top-row">
+      <div class="badge-row">
+        <span class="info-pill accent">2026/12/14 – 12/25</span>
+        <span class="info-pill gold" id="tripCountdown">❄️ 12日11夜</span>
+        <span class="info-pill scene" id="scenePill">🎄 聖誕散景</span>
+      </div>
+      <button type="button" class="eco-chip" id="ecoToggleBtn" onclick="toggleEcoMode()">⚡ 省電</button>
     </div>
-    <h1>❄️ 北東北・會津喜多方・越後湯澤・東京冬日全攻略</h1>
-    <p class="subtitle">日間專心玩・傍晚夜晚移動版｜支援真離線 PWA、雙色交通班次、冬季閉館時間及 QR／憑證圖庫</p>
+    <h1>❄️ 北東北・會津・越後湯澤・東京冬日全攻略</h1>
+    <p class="subtitle">已訂：青森大和・青森屋・盛岡里士滿・雪の花・上野燦路都｜JR EAST PASS 10日券 (12/14–12/23)</p>
   </div>
 </header>
+
+<!-- 置頂毛玻璃日期快選條（捲動時自動貼頂，一秒跳日） -->
+<div class="day-strip-wrap" id="dayStripWrap">
+  <div class="container">
+    <div class="day-strip" id="dayStrip">
+      <button type="button" class="d-chip booked-dot" data-d="1" onclick="jumpToDay('day-1')">D1<span>12/14 青森</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="2" onclick="jumpToDay('day-2')">D2<span>12/15 青森屋</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="3" onclick="jumpToDay('day-3')">D3<span>12/16 十和田</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="4" onclick="jumpToDay('day-4')">D4<span>12/17 盛岡</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="5" onclick="jumpToDay('day-5')">D5<span>12/18 角館</span></button>
+      <button type="button" class="d-chip" data-d="6" onclick="jumpToDay('day-6')">D6<span>12/19 會津</span></button>
+      <button type="button" class="d-chip" data-d="7" onclick="jumpToDay('day-7')">D7<span>12/20 大內宿</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="8" onclick="jumpToDay('day-8')">D8<span>12/21 雪之花</span></button>
+      <button type="button" class="d-chip" data-d="9" onclick="jumpToDay('day-9')">D9<span>12/22 清津峽</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="10" onclick="jumpToDay('day-10')">D10<span>12/23 上野</span></button>
+      <button type="button" class="d-chip booked-dot" data-d="11" onclick="jumpToDay('day-11')">D11<span>12/24 平安夜</span></button>
+      <button type="button" class="d-chip" data-d="12" onclick="jumpToDay('day-12')">D12<span>12/25 返港</span></button>
+    </div>
+  </div>
+</div>
 
 <div class="container">
 
   <!-- ========================================================= -->
-  <!-- VIEW 1: 每日行程 (包含今日焦點置頂卡 + 12日時間軸) -->
+  <!-- VIEW 1: 每日行程 (焦點卡可左右掃 + 預設單日展開手風琴) -->
   <!-- ========================================================= -->
   <div id="view-daily" class="app-view active">
 
@@ -35,44 +58,29 @@
       <div class="focus-top">
         <span class="focus-tag" id="focusBadge">📌 焦點預演行程</span>
         <div class="focus-nav">
-          <button type="button" onclick="stepFocusDay(-1)">◀ 上一日</button>
-          <button type="button" onclick="stepFocusDay(1)">下一日 ▶</button>
-          <button type="button" id="autoTodayBtn" onclick="resetFocusToToday()" title="恢復自動偵測今日行程">🔄 自動今日</button>
+          <button type="button" class="nav-pill-btn" onclick="stepFocusDay(-1)">◀ 上一日</button>
+          <button type="button" class="nav-pill-btn" onclick="stepFocusDay(1)">下一日 ▶</button>
+          <button type="button" class="nav-pill-btn" id="autoTodayBtn" onclick="resetFocusToToday()" title="恢復自動偵測今日行程">🔄 自動</button>
         </div>
       </div>
       <div class="focus-title" id="focusTitle">載入中...</div>
       <div class="focus-sub" id="focusMeta"></div>
       <div class="focus-actions">
-        <button type="button" class="mini-btn food" onclick="jumpToFocusedCard()">⬇ 展開當日詳細時間軸</button>
-        <button type="button" class="mini-btn" onclick="openSosForFocused()">🗣️ 顯示當日日文指差卡</button>
-        <button type="button" class="mini-btn hotel" onclick="switchTab('view-vault')">🎫 開啟離線 QR／編號庫</button>
+        <button type="button" class="action-btn gold" onclick="jumpToFocusedCard()">⬇ 跳至當日時間軸</button>
+        <button type="button" class="action-btn accent" onclick="openSosForFocused()">🗣️ 當日日文卡</button>
+        <button type="button" class="action-btn green" onclick="switchTab('view-vault')">🎫 離線 QR 庫</button>
       </div>
-    </div>
-
-    <div class="day-strip" id="dayStrip">
-      <div class="d-chip booked-dot" data-d="1" onclick="jumpToDay('day-1')">D1<span>12/14 青森</span></div>
-      <div class="d-chip booked-dot" data-d="2" onclick="jumpToDay('day-2')">D2<span>12/15 青森屋</span></div>
-      <div class="d-chip booked-dot" data-d="3" onclick="jumpToDay('day-3')">D3<span>12/16 十和田</span></div>
-      <div class="d-chip booked-dot" data-d="4" onclick="jumpToDay('day-4')">D4<span>12/17 盛岡</span></div>
-      <div class="d-chip booked-dot" data-d="5" onclick="jumpToDay('day-5')">D5<span>12/18 田澤角館</span></div>
-      <div class="d-chip" data-d="6" onclick="jumpToDay('day-6')">D6<span>12/19 會津</span></div>
-      <div class="d-chip" data-d="7" onclick="jumpToDay('day-7')">D7<span>12/20 喜多大內</span></div>
-      <div class="d-chip booked-dot" data-d="8" onclick="jumpToDay('day-8')">D8<span>12/21 雪之花</span></div>
-      <div class="d-chip" data-d="9" onclick="jumpToDay('day-9')">D9<span>12/22 清津峽</span></div>
-      <div class="d-chip booked-dot" data-d="10" onclick="jumpToDay('day-10')">D10<span>12/23 上野</span></div>
-      <div class="d-chip booked-dot" data-d="11" onclick="jumpToDay('day-11')">D11<span>12/24 池袋燈飾</span></div>
-      <div class="d-chip" data-d="12" onclick="jumpToDay('day-12')">D12<span>12/25 返港</span></div>
+      <div class="swipe-hint">↔ 左右輕掃此卡片可快速切換日子</div>
     </div>
 
     <div class="toolbar">
       <div class="filter-group">
         <button type="button" class="pill-btn active" onclick="filterDays('all', this)">全部 12 日</button>
-        <button type="button" class="pill-btn" onclick="filterDays('alert', this)">⚠️ 防中伏警報</button>
-        <button type="button" class="pill-btn" onclick="filterDays('booked', this)">✅ 已訂住宿日</button>
-        <button type="button" class="pill-btn" onclick="filterDays('pass', this)">🚄 Pass 有效日</button>
+        <button type="button" class="pill-btn" onclick="filterDays('alert', this)">⚠️ 防中伏</button>
+        <button type="button" class="pill-btn" onclick="filterDays('booked', this)">✅ 已訂房</button>
+        <button type="button" class="pill-btn" onclick="filterDays('pass', this)">🚄 Pass日</button>
       </div>
       <div class="action-group">
-        <button type="button" class="ctrl-btn" id="ecoToggleBtn" onclick="toggleEcoMode()">⚡ 省電／高對比：關</button>
         <button type="button" class="ctrl-btn" onclick="toggleAllDays(false)">📖 全部展開</button>
         <button type="button" class="ctrl-btn" onclick="toggleAllDays(true)">📁 全部收合</button>
       </div>
@@ -94,74 +102,78 @@
             <span class="day-stay">✅ 已訂：青森大和ROYNET酒店（14:00起入住）</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 1 日啟用｜參考編號：2611271515541356963</span>
-          <button type="button" class="pin-btn" onclick="pinDay(1)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 1 日啟用｜參考編號：2611271515541356963</span>
+              <button type="button" class="pin-btn" onclick="pinDay(1)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass fixed-card">
-          <div class="tp-route">
-            <span>香港 T1 ➔ 成田機場 T3（Jetstar GK028）</span>
-            <span class="tp-time fixed mono">01:10 – 06:20</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>預計 07:45 前完成入境取行李並步行 15 分鐘抵 T2 B1 車站</span>
-            <span class="t-tag fixed-ok">🟢 已定實航班</span>
-          </div>
-        </div>
+            <div class="transit-pass fixed-card">
+              <div class="tp-route">
+                <span>香港 T1 ➔ 成田機場 T3（Jetstar GK028）</span>
+                <span class="tp-time fixed mono">01:10 – 06:20</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>預計 07:45 前完成入境取行李並步行 15 分鐘抵 T2 B1 車站</span>
+                <span class="t-tag fixed-ok">🟢 已定實航班</span>
+              </div>
+            </div>
 
-        <div class="transit-pass fixed-card">
-          <div class="tp-route">
-            <span>成田 T2/T3 ➔ 東京站（N'EX 成田特快・保底班次）</span>
-            <span class="tp-time fixed mono">08:54 – 09:50（可改早 08:30）</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>預先劃 08:54 保底；若 07:50 前順利印飛可即場免費改早搭 08:30（09:25 到）</span>
-            <span class="t-tag fixed-ok">🟢 已定實策略・JR Pass 包埋</span>
-          </div>
-        </div>
+            <div class="transit-pass fixed-card">
+              <div class="tp-route">
+                <span>成田 T2/T3 ➔ 東京站（N'EX 成田特快・保底班次）</span>
+                <span class="tp-time fixed mono">08:54 – 09:50（可改早 08:30）</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>預先劃 08:54 保底；若 07:50 前順利印飛可即場免費改早搭 08:30（09:25 到）</span>
+                <span class="t-tag fixed-ok">🟢 已定實策略・JR Pass 包埋</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>東京站 ➔ 仙台站（東北新幹線 Hayabusa 號）</span>
-            <span class="tp-time plan mono">10:20 – 11:52</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>全車指定席（車程 1 小時 32 分鐘・接駁 08:54 N'EX 剛剛好）</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 包埋）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>東京站 ➔ 仙台站（東北新幹線 Hayabusa 號）</span>
+                <span class="tp-time plan mono">10:20 – 11:52</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>全車指定席（車程 1 小時 32 分鐘・接駁 08:54 N'EX 剛剛好）</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 包埋）</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>仙台站 ➔ 新青森站 (16:50–18:30) ➔ JR 青森站 (18:44–18:50)</span>
-            <span class="tp-time plan mono">16:50 – 18:50</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>Hayabusa 號 (1h40m) ＋ 奧羽本線普通車 (6m)</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（傍晚直達青森）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>仙台站 ➔ 新青森站 (16:50–18:30) ➔ JR 青森站 (18:44–18:50)</span>
+                <span class="tp-time plan mono">16:50 – 18:50</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>Hayabusa 號 (1h40m) ＋ 奧羽本線普通車 (6m)</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（傍晚直達青森）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">06:20 – 08:15</span>乘已定實之 <strong>01:10–06:20</strong> 捷星 GK028 抵達成田 T3，步行有蓋通道（15 分鐘）至 T2 B1 層，利用具護照掃描器之 JR 指定席售票機自助兌換「NEW JR EAST PASS（10日券）」並劃位（人工窗口 08:30 先開門）。</li>
-          <li><span class="time-pill">08:54 – 11:52</span>乘預先劃位之 <strong>08:54 保底 N'EX</strong>（如 07:50 前已順利印齊車票，可即場免費改早搭 <strong>08:30</strong> 班次）至東京站，轉 <strong>10:20</strong> 東北新幹線 Hayabusa 號直達「JR 仙台站」，先將大喼鎖入車站儲物櫃。</li>
-          <li><span class="time-pill">12:00 – 16:30</span>仙台站 3 樓牛舌通食炭燒厚切牛舌（推薦<strong>炭燒牛舌 善治郎</strong>／利久 <span class="close-pill">🕒 營業 10:00–22:30｜L.O. 22:00</span>），順道逛 S-PAL 百貨及一番町商店街 <span class="close-pill">🕒 百貨一般 20:00–21:00 閉館</span>。</li>
-          <li><span class="time-pill">16:50 – 19:05</span>取行李搭 <strong>16:50</strong> Hayabusa 號至「新青森站」（18:30 到），同站轉 <strong>18:44</strong> JR 奧羽本線（18:50 到「JR 青森站」），步行入住<strong>青森大和ROYNET酒店</strong>（14:00 起可入住，傍晚 19:00 到步直接 Check-in 即可）。</li>
-          <li><span class="time-pill">19:15 – 20:30</span>放低行李後步行 5 分鐘至海濱「<strong>青森縣觀光物產館 ASPAM</strong>」，欣賞 10 米高戶外真杉聖誕樹亮燈及逛木屋<strong>ASPAM 聖誕市集</strong> <span class="close-pill">🕒 戶外市集一般營業至約 20:30–21:00（實際時間臨近再核對）</span>。</li>
-        </ul>
-        <div class="btn-group-label">🎄 聖誕市集、酒店與美食 Google Maps 定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=青森県観光物産館+アスパム" target="_blank" rel="noopener noreferrer">🎄 ASPAM 聖誕市集＆聖誕樹</a>
-          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Daiwa+Roynet+Hotel+Aomori" target="_blank" rel="noopener noreferrer">🏨 青森大和ROYNET酒店</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=たんや善治郎+仙台駅牛たん通り店" target="_blank" rel="noopener noreferrer">🥩 善治郎 仙台站牛舌通店</a>
+            <ul class="timeline">
+              <li><span class="time-pill">06:20 – 08:15</span>乘已定實之 <strong>01:10–06:20</strong> 捷星 GK028 抵達成田 T3，步行有蓋通道（15 分鐘）至 T2 B1 層，利用具護照掃描器之 JR 指定席售票機自助兌換「NEW JR EAST PASS（10日券）」並劃位（人工窗口 08:30 先開門）。</li>
+              <li><span class="time-pill">08:54 – 11:52</span>乘預先劃位之 <strong>08:54 保底 N'EX</strong>（如 07:50 前已順利印齊車票，可即場免費改早搭 <strong>08:30</strong> 班次）至東京站，轉 <strong>10:20</strong> 東北新幹線 Hayabusa 號直達「JR 仙台站」，先將大喼鎖入車站儲物櫃。</li>
+              <li><span class="time-pill">12:00 – 16:30</span>仙台站 3 樓牛舌通食炭燒厚切牛舌（推薦<strong>炭燒牛舌 善治郎</strong>／利久 <span class="close-pill">🕒 營業 10:00–22:30｜L.O. 22:00</span>），順道逛 S-PAL 百貨及一番町商店街 <span class="close-pill">🕒 百貨一般 20:00–21:00 閉館</span>。</li>
+              <li><span class="time-pill">16:50 – 19:05</span>取行李搭 <strong>16:50</strong> Hayabusa 號至「新青森站」（18:30 到），同站轉 <strong>18:44</strong> JR 奧羽本線（18:50 到「JR 青森站」），步行入住<strong>青森大和ROYNET酒店</strong>（14:00 起可入住，傍晚 19:00 到步直接 Check-in 即可）。</li>
+              <li><span class="time-pill">19:15 – 20:30</span>放低行李後步行 5 分鐘至海濱「<strong>青森縣觀光物產館 ASPAM</strong>」，欣賞 10 米高戶外真杉聖誕樹亮燈及逛木屋<strong>ASPAM 聖誕市集</strong> <span class="close-pill">🕒 戶外市集一般營業至約 20:30–21:00（實際時間臨近再核對）</span>。</li>
+            </ul>
+            <div class="btn-group-label">🎄 聖誕市集、酒店與美食 Google Maps 定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=青森県観光物産館+アスパム" target="_blank" rel="noopener noreferrer">🎄 ASPAM 聖誕市集＆聖誕樹 ↗</a>
+              <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Daiwa+Roynet+Hotel+Aomori" target="_blank" rel="noopener noreferrer">🏨 青森大和ROYNET酒店 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=たんや善治郎+仙台駅牛たん通り店" target="_blank" rel="noopener noreferrer">🥩 善治郎 仙台站牛舌通店 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -176,65 +188,69 @@
             <span class="day-stay">✅ 已訂：星野青森屋 (1) ＋ 21:00 祭屋 D20/D21</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 2 日｜巴士編號：94995717｜表演編號：64189-22436-b0ab3-88963-f8</span>
-          <button type="button" class="pin-btn" onclick="pinDay(2)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 2 日｜巴士編號：94995717｜表演編號：64189-22436-b0ab3-88963-f8</span>
+              <button type="button" class="pin-btn" onclick="pinDay(2)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass fixed-card">
-          <div class="tp-route">
-            <span>青森站 ➔ ロープウェイ駅前（JR 巴士「八甲田 2號」・1號車）</span>
-            <span class="tp-time fixed mono">08:10 – 09:10</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>WILLER 預約編號：94995717（車程 60 分鐘）</span>
-            <span class="t-tag fixed-ok">🟢 已定實預約・下車出示 JR Pass 免費</span>
-          </div>
-        </div>
+            <div class="transit-pass fixed-card">
+              <div class="tp-route">
+                <span>青森站 ➔ ロープウェイ駅前（JR 巴士「八甲田 2號」・1號車）</span>
+                <span class="tp-time fixed mono">08:10 – 09:10</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>WILLER 預約編號：94995717（車程 60 分鐘）</span>
+                <span class="t-tag fixed-ok">🟢 已定實預約・下車出示 JR Pass 免費</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>ロープウェイ駅前 ➔ 青森站（回程「八甲田 1號」）</span>
-            <span class="tp-time plan mono">11:08 – 12:03</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>回程巴士免預約（排隊上車・出示 JR Pass 免費）</span>
-            <span class="t-tag plan-blue">🔵 建議／免預約班次</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>ロープウェイ駅前 ➔ 青森站（回程「八甲田 1號」）</span>
+                <span class="tp-time plan mono">11:08 – 12:03</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>回程巴士免預約（排隊上車・出示 JR Pass 免費）</span>
+                <span class="t-tag plan-blue">🔵 建議／免預約班次</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>青森站 ➔ 三澤站 (13:45–14:56) ➔ 青森屋免費專車 (16:00)</span>
-            <span class="tp-time plan mono">13:45 – 16:05</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>青森鐵道（JR Pass 包埋）＋ 建議預約 16:00 專車（後備 16:55）</span>
-            <span class="t-tag plan-blue">🔵 建議／專車須前 1 日 16:00 前官網預約</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>青森站 ➔ 三澤站 (13:45–14:56) ➔ 青森屋免費專車 (16:00)</span>
+                <span class="tp-time plan mono">13:45 – 16:05</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>青森鐵道（JR Pass 包埋）＋ 建議預約 16:00 專車（後備 16:55）</span>
+                <span class="t-tag plan-blue">🔵 建議／專車須前 1 日 16:00 前官網預約</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">08:10 – 09:10</span>退房於青森站寄存大喼 ➔ 青森站前搭<strong>已預約之 08:10「八甲田 2號」</strong>（編號 94995717，上車出示確認信並報姓名 Hui Tungtung，落車出示 JR East Pass 即可）。</li>
-          <li><span class="time-pill">09:15 – 11:00</span>乘「<strong>八甲田纜車</strong>」登頂賞霧冰雪原與樹冰（單程 10 分鐘，山頂體感極凍注意防風 <span class="close-pill">🕒 冬季運行 09:00–15:40｜尾班下山 15:40</span>）。</li>
-          <li><span class="time-pill">11:08 – 13:30</span>纜車站前搭回程 <strong>11:08「八甲田 1號」</strong>（12:03 返抵青森站）➔ 午餐集中逛 <strong>A-FACTORY</strong>（樓上 Galetteria Da Sasino 蘋果酒法式薄餅／漢堡及買蘋果手信 <span class="close-pill">🕒 物販 10:00–19:00｜餐廳 11:00–20:00</span>）並取行李（已取消魚菜市場）。</li>
-          <li><span class="time-pill">13:45 – 16:05</span>搭 <strong>13:45</strong>「青い森鉄道（青森鐵道，JR Pass 包埋）」至三澤站（14:56 到）➔ <strong>建議預約 16:00 青森屋免費專車</strong>（好過 16:55，早 1 小時入園更從容），辦理入住並順手預約翌朝 09:30「暖爐馬車」。</li>
-          <li><span class="time-pill">17:30 – 22:00</span><strong>晚餐建議預約 17:30 或 18:00 第一輪「のれそれ食堂」自助餐</strong>，食完浸「浮湯」 <span class="close-pill">🕒 浮湯開放 05:00–24:00</span>；<strong>20:30 開場（務必 20:50 前入座）</strong>欣賞已預約之<strong>21:00「みちのく祭りや（陸奧祭屋）」表演（座席 D20、D21）</strong>。</li>
-        </ul>
-        <div class="alert-box green">
-          <strong>🎭 晚餐與表演黃金時間表：</strong>陸奧祭屋 21:00 開演前 10 分鐘（20:50）有暖場演出，<strong>17:30 晚餐</strong>食到 19:00 剛剛好，唔會趕頭趕命，又有時間影燈籠迴廊同免費蘋果汁水龍頭。
-        </div>
-        <div class="btn-group-label">🚌 官方預約與美食地圖</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://hoshinoresorts.com/ja/hotels/aomoriya/access/" target="_blank" rel="noopener noreferrer">🚌 預約青森屋接駁專車</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=A-FACTORY+Aomori" target="_blank" rel="noopener noreferrer">🍎 A-FACTORY 午餐＆手信</a>
-          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Hoshino+Resorts+Aomoriya" target="_blank" rel="noopener noreferrer">🏮 星野集團 青森屋</a>
+            <ul class="timeline">
+              <li><span class="time-pill">08:10 – 09:10</span>退房於青森站寄存大喼 ➔ 青森站前搭<strong>已預約之 08:10「八甲田 2號」</strong>（編號 94995717，上車出示確認信並報姓名 Hui Tungtung，落車出示 JR East Pass 即可）。</li>
+              <li><span class="time-pill">09:15 – 11:00</span>乘「<strong>八甲田纜車</strong>」登頂賞霧冰雪原與樹冰（單程 10 分鐘，山頂體感極凍注意防風 <span class="close-pill">🕒 冬季運行 09:00–15:40｜尾班下山 15:40</span>）。</li>
+              <li><span class="time-pill">11:08 – 13:30</span>纜車站前搭回程 <strong>11:08「八甲田 1號」</strong>（12:03 返抵青森站）➔ 午餐集中逛 <strong>A-FACTORY</strong>（樓上 Galetteria Da Sasino 蘋果酒法式薄餅／漢堡及買蘋果手信 <span class="close-pill">🕒 物販 10:00–19:00｜餐廳 11:00–20:00</span>）並取行李（已取消魚菜市場）。</li>
+              <li><span class="time-pill">13:45 – 16:05</span>搭 <strong>13:45</strong>「青い森鉄道（青森鐵道，JR Pass 包埋）」至三澤站（14:56 到）➔ <strong>建議預約 16:00 青森屋免費專車</strong>（好過 16:55，早 1 小時入園更從容），辦理入住並順手預約翌朝 09:30「暖爐馬車」。</li>
+              <li><span class="time-pill">17:30 – 22:00</span><strong>晚餐建議預約 17:30 或 18:00 第一輪「のれそれ食堂」自助餐</strong>，食完浸「浮湯」 <span class="close-pill">🕒 浮湯開放 05:00–24:00</span>；<strong>20:30 開場（務必 20:50 前入座）</strong>欣賞已預約之<strong>21:00「みちのく祭りや（陸奧祭屋）」表演（座席 D20、D21）</strong>。</li>
+            </ul>
+            <div class="alert-box green">
+              <strong>🎭 晚餐與表演黃金時間表：</strong>陸奧祭屋 21:00 開演前 10 分鐘（20:50）有暖場演出，<strong>17:30 晚餐</strong>食到 19:00 剛剛好，唔會趕頭趕命，又有時間影燈籠迴廊同免費蘋果汁水龍頭。
+            </div>
+            <div class="btn-group-label">🚌 官方預約與美食地圖</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://hoshinoresorts.com/ja/hotels/aomoriya/access/" target="_blank" rel="noopener noreferrer">🚌 預約青森屋接駁專車 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=A-FACTORY+Aomori" target="_blank" rel="noopener noreferrer">🍎 A-FACTORY 午餐＆手信 ↗</a>
+              <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Hoshino+Resorts+Aomoriya" target="_blank" rel="noopener noreferrer">🏮 星野集團 青森屋 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -249,50 +265,54 @@
             <span class="day-stay">✅ 已訂：星野集團 青森屋 (2)</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 3 日（今日僅搭區間巴士）</span>
-          <button type="button" class="pin-btn" onclick="pinDay(3)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 3 日（今日僅搭區間巴士）</span>
+              <button type="button" class="pin-btn" onclick="pinDay(3)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass fixed-card">
-          <div class="tp-route">
-            <span>星野青森屋 ⇄ 三澤站（酒店免費接駁專車）</span>
-            <span class="tp-time fixed mono">去 11:20 / 返 15:45</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>已預訂專車班次（後備：去 11:40 / 返 16:55，或的士 3 分鐘約 ¥700）</span>
-            <span class="t-tag fixed-ok">🟢 已定實預約班次</span>
-          </div>
-        </div>
+            <div class="transit-pass fixed-card">
+              <div class="tp-route">
+                <span>星野青森屋 ⇄ 三澤站（酒店免費接駁專車）</span>
+                <span class="tp-time fixed mono">去 11:20 / 返 15:45</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>已預訂專車班次（後備：去 11:40 / 返 16:55，或的士 3 分鐘約 ¥700）</span>
+                <span class="t-tag fixed-ok">🟢 已定實預約班次</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>三澤站 ⇄ 十和田市現代美術館前（十和田觀光電鐵巴士）</span>
-            <span class="tp-time plan mono">去 11:45–12:18 / 返 14:47–15:20</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>車程 33 分鐘・免預約（後備：去 12:45 / 返 16:12）</span>
-            <span class="t-tag cash-only">🔴 建議班次・自費車資 ¥850（Pass 唔包）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>三澤站 ⇄ 十和田市現代美術館前（十和田觀光電鐵巴士）</span>
+                <span class="tp-time plan mono">去 11:45–12:18 / 返 14:47–15:20</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>車程 33 分鐘・免預約（後備：去 12:45 / 返 16:12）</span>
+                <span class="t-tag cash-only">🔴 建議班次・自費車資 ¥850（Pass 唔包）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">07:30 – 08:30</span><strong>早餐建議預約 07:30–08:00 時段</strong>（前一晚 22:00 先睇完表演，07:30 食完休息一陣剛好接 09:30 暖爐馬車）。</li>
-          <li><span class="time-pill">09:30 – 11:00</span>體驗冬季限定「暖爐馬車（ストーブ馬車）」遊園（車內炭火烤魷魚＋熱飲）及漫步雪見公園。</li>
-          <li><span class="time-pill">11:20 – 12:18</span>乘<strong>已預約之 11:20 青森屋專車</strong>出三澤站 ➔ 正面口 2 號站轉乘「十和田觀光電鐵巴士」<strong>11:45 班次</strong>直達「十和田市現代美術館」門前（12:18 到）。</li>
-          <li><span class="time-pill">12:20 – 14:40</span>參觀<strong>十和田市現代美術館</strong>及官廳街通雪地戶外藝術裝置（草間彌生南瓜、巨型螞蟻 <span class="close-pill">🕒 閉館 17:00｜最後入館 16:30</span>），午餐品嚐十和田名物「牛五花鐵板燒（バラ焼き）」<span class="close-pill">🕒 司食堂午市一般 11:00–14:30</span>。</li>
-          <li><span class="time-pill">14:47 – 15:48</span>美術館前搭 <strong>14:47</strong> 回程巴士返三澤站（15:20 到）➔ 轉乘<strong>已預約之 15:45 青森屋專車</strong>返酒店。</li>
-        </ul>
-        <div class="btn-group-label">🚌 時刻表與美食地圖</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://www.toutetsu.co.jp/jikoku/towada-misawa.htm" target="_blank" rel="noopener noreferrer">🚌 十和田～三澤時刻表</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Towada+Art+Center" target="_blank" rel="noopener noreferrer">📍 十和田市現代美術館</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=司バラ焼き大衆食堂+十和田" target="_blank" rel="noopener noreferrer">🥩 司バラ焼き大衆食堂</a>
+            <ul class="timeline">
+              <li><span class="time-pill">07:30 – 08:30</span><strong>早餐建議預約 07:30–08:00 時段</strong>（前一晚 22:00 先睇完表演，07:30 食完休息一陣剛好接 09:30 暖爐馬車）。</li>
+              <li><span class="time-pill">09:30 – 11:00</span>體驗冬季限定「暖爐馬車（ストーブ馬車）」遊園（車內炭火烤魷魚＋熱飲）及漫步雪見公園。</li>
+              <li><span class="time-pill">11:20 – 12:18</span>乘<strong>已預約之 11:20 青森屋專車</strong>出三澤站 ➔ 正面口 2 號站轉乘「十和田觀光電鐵巴士」<strong>11:45 班次</strong>直達「十和田市現代美術館」門前（12:18 到）。</li>
+              <li><span class="time-pill">12:20 – 14:40</span>參觀<strong>十和田市現代美術館</strong>及官廳街通雪地戶外藝術裝置（草間彌生南瓜、巨型螞蟻 <span class="close-pill">🕒 閉館 17:00｜最後入館 16:30</span>），午餐品嚐十和田名物「牛五花鐵板燒（バラ焼き）」<span class="close-pill">🕒 司食堂午市一般 11:00–14:30</span>。</li>
+              <li><span class="time-pill">14:47 – 15:48</span>美術館前搭 <strong>14:47</strong> 回程巴士返三澤站（15:20 到）➔ 轉乘<strong>已預約之 15:45 青森屋專車</strong>返酒店。</li>
+            </ul>
+            <div class="btn-group-label">🚌 時刻表與美食地圖</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://www.toutetsu.co.jp/jikoku/towada-misawa.htm" target="_blank" rel="noopener noreferrer">🚌 十和田～三澤時刻表 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Towada+Art+Center" target="_blank" rel="noopener noreferrer">📍 十和田市現代美術館 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=司バラ焼き大衆食堂+十和田" target="_blank" rel="noopener noreferrer">🥩 司バラ焼き大衆食堂 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -307,51 +327,55 @@
             <span class="day-stay">✅ 已訂：盛岡站前里士滿酒店 (1)</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 4 日｜盛岡酒店參考編號：5204477740</span>
-          <button type="button" class="pin-btn" onclick="pinDay(4)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 4 日｜盛岡酒店參考編號：5204477740</span>
+              <button type="button" class="pin-btn" onclick="pinDay(4)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>青森屋 09:30 專車 ➔ 三澤站 (09:50) ➔ JR 青森站 (11:05)</span>
-            <span class="tp-time plan mono">09:30 – 11:05</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>酒店專車（須前 1 日預約）＋ 青森鐵道（JR Pass 全包）</span>
-            <span class="t-tag plan-blue">🔵 建議／待預約專車</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>青森屋 09:30 專車 ➔ 三澤站 (09:50) ➔ JR 青森站 (11:05)</span>
+                <span class="tp-time plan mono">09:30 – 11:05</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>酒店專車（須前 1 日預約）＋ 青森鐵道（JR Pass 全包）</span>
+                <span class="t-tag plan-blue">🔵 建議／待預約專車</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>青森站 ➔ 新青森站 (16:15–16:21) ➔ JR 盛岡站 (16:38–17:28)</span>
-            <span class="tp-time plan mono">16:15 – 17:28（後備 17:44）</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>奧羽本線 (6m) ＋ 東北新幹線 Hayabusa 號 (50m)</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（傍晚直入盛岡連住 2 晚）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>青森站 ➔ 新青森站 (16:15–16:21) ➔ JR 盛岡站 (16:38–17:28)</span>
+                <span class="tp-time plan mono">16:15 – 17:28（後備 17:44）</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>奧羽本線 (6m) ＋ 東北新幹線 Hayabusa 號 (50m)</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（傍晚直入盛岡連住 2 晚）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">07:30 – 09:30</span><strong>建議 07:30 食最早早餐</strong> ➔ 收拾行李退房，官網預約 <strong>09:30 青森屋專車</strong>出三澤站 ➔ 轉 <strong>09:50 青森鐵道</strong>，11:05 返抵 JR 青森站將大喼鎖入儲物櫃。</li>
-          <li><span class="time-pill">11:15 – 12:15</span>步行 12 分鐘（或的士 5 分鐘）參拜<strong>廣田神社</strong>求病厄除蘋果御守 <span class="close-pill">🕒 社務所授與所 08:30–16:30</span>。</li>
-          <li><span class="time-pill">12:20 – 13:25</span><strong>取消魚菜市場</strong>，改於青森站步行圈食午餐：推薦青森名物「<strong>味噌咖喱牛奶拉麵（味の札幌 大西）</strong>」<span class="close-pill">🕒 營業 11:00–21:30</span> 或青森站直結商場 <strong>LOVINA</strong> 餐廳街 <span class="close-pill">🕒 餐廳一般 11:00–20:00</span>。</li>
-          <li><span class="time-pill">13:35 – 15:45</span>搭巴士或的士前往<strong>青森縣立美術館</strong>欣賞奈良美智巨型《青森犬》雪景（距新青森站僅 5 分鐘的士 <span class="close-pill">🕒 閉館 17:00｜最後入場 16:30</span>）。</li>
-          <li><span class="time-pill">16:15 – 17:35</span>返青森站取大喼搭 <strong>16:15</strong> 奧羽本線到新青森站 ➔ 轉傍晚 <strong>16:38</strong> 東北新幹線 Hayabusa 號（後備 17:44 開，車程僅 <strong>50 分鐘</strong>）於 17:28 直達 JR 盛岡站，步行入住<strong>盛岡站前里士滿酒店（連住 2 晚）</strong>。</li>
-        </ul>
-        <div class="btn-group-label">📍 景點、酒店與美食定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Hirota+Shrine+Aomori" target="_blank" rel="noopener noreferrer">📍 廣田神社</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=味の札幌+大西+青森" target="_blank" rel="noopener noreferrer">🍜 味の札幌 大西（味噌咖喱牛奶麵）</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Aomori+Museum+of+Art" target="_blank" rel="noopener noreferrer">📍 青森縣立美術館</a>
-          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Richmond+Hotel+Moriokaekimae" target="_blank" rel="noopener noreferrer">🏨 盛岡站前里士滿酒店</a>
+            <ul class="timeline">
+              <li><span class="time-pill">07:30 – 09:30</span><strong>建議 07:30 食最早早餐</strong> ➔ 收拾行李退房，官網預約 <strong>09:30 青森屋專車</strong>出三澤站 ➔ 轉 <strong>09:50 青森鐵道</strong>，11:05 返抵 JR 青森站將大喼鎖入儲物櫃。</li>
+              <li><span class="time-pill">11:15 – 12:15</span>步行 12 分鐘（或的士 5 分鐘）參拜<strong>廣田神社</strong>求病厄除蘋果御守 <span class="close-pill">🕒 社務所授與所 08:30–16:30</span>。</li>
+              <li><span class="time-pill">12:20 – 13:25</span><strong>取消魚菜市場</strong>，改於青森站步行圈食午餐：推薦青森名物「<strong>味噌咖喱牛奶拉麵（味の札幌 大西）</strong>」<span class="close-pill">🕒 營業 11:00–21:30</span> 或青森站直結商場 <strong>LOVINA</strong> 餐廳街 <span class="close-pill">🕒 餐廳一般 11:00–20:00</span>。</li>
+              <li><span class="time-pill">13:35 – 15:45</span>搭巴士或的士前往<strong>青森縣立美術館</strong>欣賞奈良美智巨型《青森犬》雪景（距新青森站僅 5 分鐘的士 <span class="close-pill">🕒 閉館 17:00｜最後入場 16:30</span>）。</li>
+              <li><span class="time-pill">16:15 – 17:35</span>返青森站取大喼搭 <strong>16:15</strong> 奧羽本線到新青森站 ➔ 轉傍晚 <strong>16:38</strong> 東北新幹線 Hayabusa 號（後備 17:44 開，車程僅 <strong>50 分鐘</strong>）於 17:28 直達 JR 盛岡站，步行入住<strong>盛岡站前里士滿酒店（連住 2 晚）</strong>。</li>
+            </ul>
+            <div class="btn-group-label">📍 景點、酒店與美食定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Hirota+Shrine+Aomori" target="_blank" rel="noopener noreferrer">📍 廣田神社 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=味の札幌+大西+青森" target="_blank" rel="noopener noreferrer">🍜 味の札幌 大西 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Aomori+Museum+of+Art" target="_blank" rel="noopener noreferrer">📍 青森縣立美術館 ↗</a>
+              <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Richmond+Hotel+Moriokaekimae" target="_blank" rel="noopener noreferrer">🏨 盛岡站前里士滿酒店 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -366,54 +390,58 @@
             <span class="day-stay">✅ 已訂：盛岡站前里士滿酒店 (2)</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--green);font-weight:700;">✅ 大喼留喺盛岡酒店・全日輕裝出行</span>
-          <button type="button" class="pin-btn" onclick="pinDay(5)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note ok">✅ 大喼留喺盛岡酒店・全日輕裝出行</span>
+              <button type="button" class="pin-btn" onclick="pinDay(5)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>盛岡 (09:20–09:55) ➔ 田澤湖 (13:11–13:24) ➔ 角館 (17:15–18:05) ➔ 盛岡</span>
-            <span class="tp-time plan mono">09:20 / 13:11 / 17:15</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>秋田新幹線 Komachi 號（全車指定席・35m / 13m / 50m）</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>盛岡 (09:20–09:55) ➔ 田澤湖 (13:11–13:24) ➔ 角館 (17:15–18:05) ➔ 盛岡</span>
+                <span class="tp-time plan mono">09:20 / 13:11 / 17:15</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>秋田新幹線 Komachi 號（全車指定席・35m / 13m / 50m）</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>田澤湖站 ➔ 辰子像(停20分) ➔ 御座石(停10分) ➔ 返站</span>
-            <span class="tp-time plan mono">10:45 – 12:16</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>羽後交通「田澤湖一周線」環湖巴士（免預約）</span>
-            <span class="t-tag cash-only">🔴 建議班次・¥1,250 只收現金／感應卡（Suica 無效）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>田澤湖站 ➔ 辰子像(停20分) ➔ 御座石(停10分) ➔ 返站</span>
+                <span class="tp-time plan mono">10:45 – 12:16</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>羽後交通「田澤湖一周線」環湖巴士（免預約）</span>
+                <span class="t-tag cash-only">🔴 建議班次・¥1,250 只收現金／感應卡（Suica 無效）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">09:20 – 09:55</span>輕裝由盛岡站搭 <strong>09:20</strong> 秋田新幹線 Komachi 號（35 分鐘）直達「JR 田澤湖站」。</li>
-          <li><span class="time-pill">10:45 – 12:16</span>搭羽後交通<strong>「田澤湖一周線」10:45 班次</strong>：<strong>11:15 潟尻（金色辰子像）停 20 分鐘</strong> ➔ <strong>11:45 御座石神社停 10 分鐘</strong> ➔ 12:16 返抵田澤湖站。</li>
-          <li><span class="time-pill">13:11 – 16:45</span>田澤湖站搭 <strong>13:11</strong> Komachi 號（<strong>僅 13 分鐘</strong>！）直達「JR 角館站」➔ 午餐食<strong>佐藤養助「稻庭烏冬」</strong> <span class="close-pill">🕒 營業 11:00–17:00｜L.O. 16:30</span> ➔ 漫步白雪覆蓋之「<strong>角館武家屋敷通</strong>」（青柳家 <span class="close-pill">🕒 冬季 09:00–16:30｜最後入場 16:00</span>、石黑家 <span class="close-pill">🕒 09:00–17:00｜最後入場 16:30</span>）。</li>
-          <li><span class="time-pill">17:15 – 18:05</span>傍晚由角館站搭 <strong>17:15</strong> Komachi 號（50 分鐘）返抵「JR 盛岡站」，晚上食盛岡名物冷麵＋前澤牛燒肉（推薦站前 <strong>ぴょんぴょん舎</strong> <span class="close-pill">🕒 營業 11:00–23:00｜L.O. 22:00</span>），續住同一酒店。</li>
-        </ul>
-        <div class="alert-box">
-          <strong>💳 付款與原車開走提醒：</strong>秋田縣「羽後交通巴士」<strong>不支援 Suica / ICOCA</strong>，上車請備妥日圓現金或感應式信用卡。巴士在辰子像前僅停 20 分鐘、御座石神社僅停 10 分鐘便原車開走，拍照請留意時間。
-        </div>
-        <div class="btn-group-label">🚌 時刻表與美食定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://ugokotsu.co.jp/wp-content/jikoku/latest/tazawa2026.pdf" target="_blank" rel="noopener noreferrer">🚌 田澤湖一周線 PDF</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Statue+of+Tatsuko+Tazawako" target="_blank" rel="noopener noreferrer">📍 金色辰子像</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=佐藤養助+角館店" target="_blank" rel="noopener noreferrer">🍜 佐藤養助 角館店</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kakunodate+Bukeyashiki" target="_blank" rel="noopener noreferrer">📍 角館武家屋敷通</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ぴょんぴょん舎+盛岡駅前店" target="_blank" rel="noopener noreferrer">🥩 ぴょんぴょん舎 盛岡站前店</a>
+            <ul class="timeline">
+              <li><span class="time-pill">09:20 – 09:55</span>輕裝由盛岡站搭 <strong>09:20</strong> 秋田新幹線 Komachi 號（35 分鐘）直達「JR 田澤湖站」。</li>
+              <li><span class="time-pill">10:45 – 12:16</span>搭羽後交通<strong>「田澤湖一周線」10:45 班次</strong>：<strong>11:15 潟尻（金色辰子像）停 20 分鐘</strong> ➔ <strong>11:45 御座石神社停 10 分鐘</strong> ➔ 12:16 返抵田澤湖站。</li>
+              <li><span class="time-pill">13:11 – 16:45</span>田澤湖站搭 <strong>13:11</strong> Komachi 號（<strong>僅 13 分鐘</strong>！）直達「JR 角館站」➔ 午餐食<strong>佐藤養助「稻庭烏冬」</strong> <span class="close-pill">🕒 營業 11:00–17:00｜L.O. 16:30</span> ➔ 漫步白雪覆蓋之「<strong>角館武家屋敷通</strong>」（青柳家 <span class="close-pill">🕒 冬季 09:00–16:30｜最後入場 16:00</span>、石黑家 <span class="close-pill">🕒 09:00–17:00｜最後入場 16:30</span>）。</li>
+              <li><span class="time-pill">17:15 – 18:05</span>傍晚由角館站搭 <strong>17:15</strong> Komachi 號（50 分鐘）返抵「JR 盛岡站」，晚上食盛岡名物冷麵＋前澤牛燒肉（推薦站前 <strong>ぴょんぴょん舎</strong> <span class="close-pill">🕒 營業 11:00–23:00｜L.O. 22:00</span>），續住同一酒店。</li>
+            </ul>
+            <div class="alert-box">
+              <strong>💳 付款與原車開走提醒：</strong>秋田縣「羽後交通巴士」<strong>不支援 Suica / ICOCA</strong>，上車請備妥日圓現金或感應式信用卡。巴士在辰子像前僅停 20 分鐘、御座石神社僅停 10 分鐘便原車開走，拍照請留意時間。
+            </div>
+            <div class="btn-group-label">🚌 時刻表與美食定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://ugokotsu.co.jp/wp-content/jikoku/latest/tazawa2026.pdf" target="_blank" rel="noopener noreferrer">🚌 田澤湖一周線 PDF ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Statue+of+Tatsuko+Tazawako" target="_blank" rel="noopener noreferrer">📍 金色辰子像 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=佐藤養助+角館店" target="_blank" rel="noopener noreferrer">🍜 佐藤養助 角館店 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kakunodate+Bukeyashiki" target="_blank" rel="noopener noreferrer">📍 角館武家屋敷通 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ぴょんぴょん舎+盛岡駅前店" target="_blank" rel="noopener noreferrer">🥩 ぴょんぴょん舎 盛岡站前店 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -428,42 +456,46 @@
             <span class="day-stay pending">🏨 住宿：會津若松站前酒店（待訂）</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 6 日（日間遊盛岡・傍晚移動）</span>
-          <button type="button" class="pin-btn" onclick="pinDay(6)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 6 日（日間遊盛岡・傍晚移動）</span>
+              <button type="button" class="pin-btn" onclick="pinDay(6)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>盛岡 ➔ 郡山 (16:30–18:15) ➔ 會津若松 (18:40–19:45)</span>
-            <span class="tp-time plan mono">16:30 – 19:45</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>東北新幹線 Yamabiko 號 (1h45m) ＋ JR 磐越西線快速列車 (1h05m)</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>盛岡 ➔ 郡山 (16:30–18:15) ➔ 會津若松 (18:40–19:45)</span>
+                <span class="tp-time plan mono">16:30 – 19:45</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>東北新幹線 Yamabiko 號 (1h45m) ＋ JR 磐越西線快速列車 (1h05m)</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">09:30 – 12:15</span>退房並將大喼寄存盛岡站前里士滿酒店 ➔ 順路遊覽盛岡 4 大名勝：① <strong>開運橋</strong>（24小時開放）➔ ② <strong>盛岡城跡公園（岩手公園）</strong>（24小時開放）➔ ③ <strong>岩手銀行紅磚館</strong> <span class="close-pill">🕒 閉館 17:00｜最後入館 16:30</span> ➔ ④ <strong>盛岡八幡宮</strong> <span class="close-pill">🕒 社務所 09:00–17:00</span>。</li>
-          <li><span class="time-pill">12:30 – 15:45</span>午餐歎盛岡三大麵（推薦老店<strong>東家 碗子蕎麥麵</strong> <span class="close-pill">🕒 營業 11:00–19:00｜L.O. 18:30</span> 或<strong>白龍 炸醬麵</strong>），順道買人氣<strong>福田麵包（Fukuda Pan）</strong> <span class="close-pill">🕒 營業 07:00–16:00｜售完即止</span> 做車上小食。</li>
-          <li><span class="time-pill">16:30 – 19:45</span>返酒店取大喼 ➔ <strong>16:30</strong> 盛岡站搭東北新幹線南下至「郡山站」（18:15 到）➔ 同站轉 <strong>18:40</strong> JR 磐越西線快速列車於 19:45 抵達「JR 會津若松站」入住（推薦車站步行 2 分鐘之<strong>會津若松華盛頓酒店</strong>或<strong>東橫INN 會津若松站前</strong>）。</li>
-          <li><span class="time-pill">19:50 – 21:00</span>辦理入住後，晚餐食會津名物「醬汁豬排飯（ソースカツ丼）」或「輪箱飯」。<strong>留意：</strong>站內觀光案內所 17:30 已關門，<strong>¥2,200 大內宿套票留待翌朝 10:35 由喜多方返抵車站時購買</strong>；如未完成網上留位，記得喺 19:00 前網上或即晚請酒店前台協助確認翌日猿游號早班（12:15 去 / 13:55 返）。</li>
-        </ul>
-        <div class="alert-box">
-          <strong>🎫 買套票防中伏提醒：</strong>「大內宿共通割引きっぷ（¥2,200・只收現金）」將於<strong>明早 10:35</strong> 於會津若松站觀光案內所（09:00–17:30）購買；由於套票起點係「西若松站」，明早入閘搭 11:26 會津鐵道前，必須先喺售票機另購 <strong>「会津若松 ➔ 西若松（¥190）」實體紙本車票</strong>（湯野上溫泉站無 IC 卡閘機，切勿拍 Suica 入閘）。
-        </div>
-        <div class="btn-group-label">📍 盛岡 4 大景點與美食定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kaiun+Bridge+Morioka" target="_blank" rel="noopener noreferrer">📍 1. 開運橋</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Morioka+Castle+Site+Park" target="_blank" rel="noopener noreferrer">📍 2. 盛岡城跡公園</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Bank+of+Iwate+Red+Brick+Building" target="_blank" rel="noopener noreferrer">📍 3. 岩手銀行紅磚館</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Morioka+Hachimangu+Shrine" target="_blank" rel="noopener noreferrer">📍 4. 盛岡八幡宮</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=東家+本店+盛岡" target="_blank" rel="noopener noreferrer">🍜 東家 碗子蕎麥麵</a>
+            <ul class="timeline">
+              <li><span class="time-pill">09:30 – 12:15</span>退房並將大喼寄存盛岡站前里士滿酒店 ➔ 順路遊覽盛岡 4 大名勝：① <strong>開運橋</strong>（24小時開放）➔ ② <strong>盛岡城跡公園（岩手公園）</strong>（24小時開放）➔ ③ <strong>岩手銀行紅磚館</strong> <span class="close-pill">🕒 閉館 17:00｜最後入館 16:30</span> ➔ ④ <strong>盛岡八幡宮</strong> <span class="close-pill">🕒 社務所 09:00–17:00</span>。</li>
+              <li><span class="time-pill">12:30 – 15:45</span>午餐歎盛岡三大麵（推薦老店<strong>東家 碗子蕎麥麵</strong> <span class="close-pill">🕒 營業 11:00–19:00｜L.O. 18:30</span> 或<strong>白龍 炸醬麵</strong>），順道買人氣<strong>福田麵包（Fukuda Pan）</strong> <span class="close-pill">🕒 營業 07:00–16:00｜售完即止</span> 做車上小食。</li>
+              <li><span class="time-pill">16:30 – 19:45</span>返酒店取大喼 ➔ <strong>16:30</strong> 盛岡站搭東北新幹線南下至「郡山站」（18:15 到）➔ 同站轉 <strong>18:40</strong> JR 磐越西線快速列車於 19:45 抵達「JR 會津若松站」入住（推薦車站步行 2 分鐘之<strong>會津若松華盛頓酒店</strong>或<strong>東橫INN 會津若松站前</strong>）。</li>
+              <li><span class="time-pill">19:50 – 21:00</span>辦理入住後，晚餐食會津名物「醬汁豬排飯（ソースカツ丼）」或「輪箱飯」。<strong>留意：</strong>站內觀光案內所 17:30 已關門，<strong>¥2,200 大內宿套票留待翌朝 10:35 由喜多方返抵車站時購買</strong>；如未完成網上留位，記得喺 19:00 前網上或即晚請酒店前台協助確認翌日猿游號早班（12:15 去 / 13:55 返）。</li>
+            </ul>
+            <div class="alert-box">
+              <strong>🎫 買套票防中伏提醒：</strong>「大內宿共通割引きっぷ（¥2,200・只收現金）」將於<strong>明早 10:35</strong> 於會津若松站觀光案內所（09:00–17:30）購買；由於套票起點係「西若松站」，明早入閘搭 11:26 會津鐵道前，必須先喺售票機另購 <strong>「会津若松 ➔ 西若松（¥190）」實體紙本車票</strong>（湯野上溫泉站無 IC 卡閘機，切勿拍 Suica 入閘）。
+            </div>
+            <div class="btn-group-label">📍 盛岡 4 大景點與美食定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kaiun+Bridge+Morioka" target="_blank" rel="noopener noreferrer">📍 1. 開運橋 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Morioka+Castle+Site+Park" target="_blank" rel="noopener noreferrer">📍 2. 盛岡城跡公園 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Bank+of+Iwate+Red+Brick+Building" target="_blank" rel="noopener noreferrer">📍 3. 岩手銀行紅磚館 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Morioka+Hachimangu+Shrine" target="_blank" rel="noopener noreferrer">📍 4. 盛岡八幡宮 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=東家+本店+盛岡" target="_blank" rel="noopener noreferrer">🍜 東家 碗子蕎麥麵 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -478,81 +510,85 @@
             <span class="day-stay pending">🏨 住宿：大宮站前酒店（待訂）</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 7 日（已改早一班猿游號趕 16:30 前登鶴ヶ城天守閣）</span>
-          <button type="button" class="pin-btn" onclick="pinDay(7)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 7 日（已改早一班猿游號趕 16:30 前登鶴ヶ城天守閣）</span>
+              <button type="button" class="pin-btn" onclick="pinDay(7)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>會津若松 ⇄ 喜多方（JR 磐越西線早班普通列車）</span>
-            <span class="tp-time plan mono">去 06:45–07:05 / 返 10:15–10:35</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>車程約 20 分鐘（食 07:00 坂內食堂朝拉＋09:00 大和川酒造）</span>
-            <span class="t-tag plan-blue">🔵 建議／免劃位（JR Pass 包埋）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>會津若松 ⇄ 喜多方（JR 磐越西線早班普通列車）</span>
+                <span class="tp-time plan mono">去 06:45–07:05 / 返 10:15–10:35</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>車程約 20 分鐘（食 07:00 坂內食堂朝拉＋09:00 大和川酒造）</span>
+                <span class="t-tag plan-blue">🔵 建議／免劃位（JR Pass 包埋）</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>會津若松 (11:26) ➔ 湯野上溫泉 (12:05) ➔ 大內宿「猿游號 4便」(12:15–12:35)</span>
-            <span class="tp-time plan mono">去程 11:26 – 12:35</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>改搭早一班會津鐵道リレー136號 ＋ 猿游號 4便（前 1 日 19:00 前留位）</span>
-            <span class="t-tag cash-only">🔴 建議早班・持 ¥2,200 套票＋¥190 實體票</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>會津若松 (11:26) ➔ 湯野上溫泉 (12:05) ➔ 大內宿「猿游號 4便」(12:15–12:35)</span>
+                <span class="tp-time plan mono">去程 11:26 – 12:35</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>改搭早一班會津鐵道リレー136號 ＋ 猿游號 4便（前 1 日 19:00 前留位）</span>
+                <span class="t-tag cash-only">🔴 建議早班・持 ¥2,200 套票＋¥190 實體票</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>大內宿「猿游號 5便」(13:55–14:15) ➔ 湯野上溫泉 (14:51) ➔ 會津若松 (15:25)</span>
-            <span class="tp-time plan mono">回程 13:55 – 15:25</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>改搭早一班猿游號 5便 ＋ 會津鐵道快速リレー119號（趕及 15:40 登鶴ヶ城）</span>
-            <span class="t-tag cash-only">🔴 建議早班・回程須另購 ¥190 實體票</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>大內宿「猿游號 5便」(13:55–14:15) ➔ 湯野上溫泉 (14:51) ➔ 會津若松 (15:25)</span>
+                <span class="tp-time plan mono">回程 13:55 – 15:25</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>改搭早一班猿游號 5便 ＋ 會津鐵道快速リレー119號（趕及 15:40 登鶴ヶ城）</span>
+                <span class="t-tag cash-only">🔴 建議早班・回程須另購 ¥190 實體票</span>
+              </div>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>會津若松 ➔ 郡山 (18:55–20:05) ➔ JR 大宮站 (20:20–21:30)</span>
-            <span class="tp-time plan mono">18:55 – 21:30</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>JR 磐越西線 (1h10m) ＋ 東北新幹線 Yamabiko 號 (1h10m)</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>會津若松 ➔ 郡山 (18:55–20:05) ➔ JR 大宮站 (20:20–21:30)</span>
+                <span class="tp-time plan mono">18:55 – 21:30</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>JR 磐越西線 (1h10m) ＋ 東北新幹線 Yamabiko 號 (1h10m)</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">06:45 – 10:35</span>大喼寄存會津若松酒店 ➔ 搭 <strong>06:45</strong> 早班 JR 磐越西線普通車（07:05 到喜多方站）➔ 步行至<strong>坂內食堂 本店</strong>（12/20 週日正常營業 <span class="close-pill">🕒 營業 07:00–18:00｜湯頭售完提早打烊</span>）歎喜多方名物「朝拉」➔ 步行 5 分鐘至<strong>大和川酒造店（北方風土館）</strong> <span class="close-pill">🕒 營業 09:00–16:30</span> 免費參觀藏造酒廠及試飲地酒 ➔ 搭 <strong>10:15</strong> 回程普通車（10:35 返抵會津若松）。</li>
-          <li><span class="time-pill">10:35 – 11:20</span><strong>順路購票：</strong>於會津若松站內觀光案內所 <span class="close-pill">🕒 營業 09:00–17:30｜只收現金</span> 購買<strong>「大內宿共通割引きっぷ（¥2,200）」</strong>，再到售票機加購<strong>「会津若松 ➔ 西若松（¥190）」實體紙本車票</strong>（切勿拍 Suica 入閘）。</li>
-          <li><span class="time-pill">11:26 – 12:35</span><strong>改搭早一班出發：</strong>持「¥190 實體票＋¥2,200 大內宿套票」搭 <strong>11:26</strong> 會津鐵道リレー136號（12:05 到湯野上溫泉站）➔ 無縫轉 <strong>12:15「猿游號 4便」</strong>（12:35 抵達大內宿入口）。</li>
-          <li><span class="time-pill">12:35 – 13:55</span>登上<strong>小安觀音堂展望台</strong>俯瞰茅葺雪景（<strong>積雪階梯多暗冰務必小步防滑</strong>），並到百年茅屋「三澤屋」歎招牌大蔥蕎麥麵 <span class="close-pill">🕒 冬季一般 10:00–15:30 最後點餐</span>。</li>
-          <li><span class="time-pill">13:55 – 15:25</span><strong>改搭早一班回程：</strong>乘 <strong>13:55「猿游號 5便」</strong>由大內宿發車（14:15 返抵湯野上溫泉站，補買 ¥190 回程實體票）➔ 轉 <strong>14:51</strong> 會津鐵道快速リレー119號於 <strong>15:25</strong> 返抵會津若松站。</li>
-          <li><span class="time-pill">15:30 – 18:40</span>會津若松站前搭的士（約 8–10 分鐘）直達<strong>會津若松城（鶴ヶ城・東北第一城）</strong>，約 <strong>15:40</strong> 入場，充裕趕及天守閣<strong>最後入場時間</strong> <span class="close-pill">🕒 天守閣 08:30–17:00｜最後入場 16:30</span>，登頂俯瞰會津盆地雪景，落樓後剛好欣賞 17:00 後亮起嘅雪中名城夜燈 ➔ 晚餐食輪箱飯／醬汁豬排飯並取大喼。</li>
-          <li><span class="time-pill">18:55 – 21:30</span>會津若松站搭 <strong>18:55</strong> JR 磐越西線至「郡山站」（20:05 到）➔ 同站轉 <strong>20:20</strong> 東北新幹線 Yamabiko 號（1 小時 10 分鐘）於 <strong>21:30 直達埼玉「JR 大宮站」</strong>入住（推薦直通車站之<strong>JR東日本大飯店 METS 大宮</strong>或<strong>大宮大都會飯店</strong>）。</li>
-        </ul>
-        <div class="alert-box green">
-          <strong>🏯 改早一班黃金時間差：</strong>改搭 <strong>11:26 去 / 13:55 返</strong> 比原本 15:15 尾班早足 1 小時 20 分鐘返到會津若松，既可 15:40 輕鬆趕及鶴ヶ城 16:30 最後入場登天守，又唔會影響夜晚 18:55 搭車落大宮。
-        </div>
-        <div class="btn-group-label">📍 喜多方、大內宿、鶴ヶ城與大宮定位</div>
-        <div class="btn-row">
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=坂内食堂+本店+喜多方" target="_blank" rel="noopener noreferrer">🍜 坂內食堂 本店（喜多方）</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=大和川酒造店+北方風土館" target="_blank" rel="noopener noreferrer">🍶 大和川酒造店</a>
-          <a class="mini-btn" href="http://london-taxi.jp/saruyu_reserve_2/" target="_blank" rel="noopener noreferrer">📝 預約大內宿猿游號</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=大内宿見晴台+子安観音堂" target="_blank" rel="noopener noreferrer">📍 小安觀音堂展望台</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Tsuruga+Castle+Aizuwakamatsu" target="_blank" rel="noopener noreferrer">🏯 會津若松城（鶴ヶ城）</a>
+            <ul class="timeline">
+              <li><span class="time-pill">06:45 – 10:35</span>大喼寄存會津若松酒店 ➔ 搭 <strong>06:45</strong> 早班 JR 磐越西線普通車（07:05 到喜多方站）➔ 步行至<strong>坂內食堂 本店</strong>（12/20 週日正常營業 <span class="close-pill">🕒 營業 07:00–18:00｜湯頭售完提早打烊</span>）歎喜多方名物「朝拉」➔ 步行 5 分鐘至<strong>大和川酒造店（北方風土館）</strong> <span class="close-pill">🕒 營業 09:00–16:30</span> 免費參觀藏造酒廠及試飲地酒 ➔ 搭 <strong>10:15</strong> 回程普通車（10:35 返抵會津若松）。</li>
+              <li><span class="time-pill">10:35 – 11:20</span><strong>順路購票：</strong>於會津若松站內觀光案內所 <span class="close-pill">🕒 營業 09:00–17:30｜只收現金</span> 購買<strong>「大內宿共通割引きっぷ（¥2,200）」</strong>，再到售票機加購<strong>「会津若松 ➔ 西若松（¥190）」實體紙本車票</strong>（切勿拍 Suica 入閘）。</li>
+              <li><span class="time-pill">11:26 – 12:35</span><strong>改搭早一班出發：</strong>持「¥190 實體票＋¥2,200 大內宿套票」搭 <strong>11:26</strong> 會津鐵道リレー136號（12:05 到湯野上溫泉站）➔ 無縫轉 <strong>12:15「猿游號 4便」</strong>（12:35 抵達大內宿入口）。</li>
+              <li><span class="time-pill">12:35 – 13:55</span>登上<strong>小安觀音堂展望台</strong>俯瞰茅葺雪景（<strong>積雪階梯多暗冰務必小步防滑</strong>），並到百年茅屋「三澤屋」歎招牌大蔥蕎麥麵 <span class="close-pill">🕒 冬季一般 10:00–15:30 最後點餐</span>。</li>
+              <li><span class="time-pill">13:55 – 15:25</span><strong>改搭早一班回程：</strong>乘 <strong>13:55「猿游號 5便」</strong>由大內宿發車（14:15 返抵湯野上溫泉站，補買 ¥190 回程實體票）➔ 轉 <strong>14:51</strong> 會津鐵道快速リレー119號於 <strong>15:25</strong> 返抵會津若松站。</li>
+              <li><span class="time-pill">15:30 – 18:40</span>會津若松站前搭的士（約 8–10 分鐘）直達<strong>會津若松城（鶴ヶ城・東北第一城）</strong>，約 <strong>15:40</strong> 入場，充裕趕及天守閣<strong>最後入場時間</strong> <span class="close-pill">🕒 天守閣 08:30–17:00｜最後入場 16:30</span>，登頂俯瞰會津盆地雪景，落樓後剛好欣賞 17:00 後亮起嘅雪中名城夜燈 ➔ 晚餐食輪箱飯／醬汁豬排飯並取大喼。</li>
+              <li><span class="time-pill">18:55 – 21:30</span>會津若松站搭 <strong>18:55</strong> JR 磐越西線至「郡山站」（20:05 到）➔ 同站轉 <strong>20:20</strong> 東北新幹線 Yamabiko 號（1 小時 10 分鐘）於 <strong>21:30 直達埼玉「JR 大宮站」</strong>入住（推薦直通車站之<strong>JR東日本大飯店 METS 大宮</strong>或<strong>大宮大都會飯店</strong>）。</li>
+            </ul>
+            <div class="alert-box green">
+              <strong>🏯 改早一班黃金時間差：</strong>改搭 <strong>11:26 去 / 13:55 返</strong> 比原本 15:15 尾班早足 1 小時 20 分鐘返到會津若松，既可 15:40 輕鬆趕及鶴ヶ城 16:30 最後入場登天守，又唔會影響夜晚 18:55 搭車落大宮。
+            </div>
+            <div class="btn-group-label">📍 喜多方、大內宿、鶴ヶ城與大宮定位</div>
+            <div class="btn-row">
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=坂内食堂+本店+喜多方" target="_blank" rel="noopener noreferrer">🍜 坂內食堂 本店 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=大和川酒造店+北方風土館" target="_blank" rel="noopener noreferrer">🍶 大和川酒造店 ↗</a>
+              <a class="mini-btn" href="http://london-taxi.jp/saruyu_reserve_2/" target="_blank" rel="noopener noreferrer">📝 預約大內宿猿游號 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=大内宿見晴台+子安観音堂" target="_blank" rel="noopener noreferrer">📍 小安觀音堂展望台 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Tsuruga+Castle+Aizuwakamatsu" target="_blank" rel="noopener noreferrer">🏯 會津若松城（鶴ヶ城）↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -567,38 +603,42 @@
             <span class="day-stay">✅ 已訂：湯けむりの宿 雪の花（15:00入住）</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 8 日｜預約碼：26112989040000（附風呂房・季節和會席）</span>
-          <button type="button" class="pin-btn" onclick="pinDay(8)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 8 日｜預約碼：26112989040000（附風呂房・季節和會席）</span>
+              <button type="button" class="pin-btn" onclick="pinDay(8)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>JR 大宮站 ➔ 越後湯澤站（上越新幹線 Toki 號）</span>
-            <span class="tp-time plan mono">08:14 – 09:09（後備 09:02 – 09:57）</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>車程僅 55 分鐘・西口步行 3 分鐘即達雪の花</span>
-            <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>JR 大宮站 ➔ 越後湯澤站（上越新幹線 Toki 號）</span>
+                <span class="tp-time plan mono">08:14 – 09:09（後備 09:02 – 09:57）</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>車程僅 55 分鐘・西口步行 3 分鐘即達雪の花</span>
+                <span class="t-tag plan-blue">🔵 建議／待劃位（JR Pass 全程包埋）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">08:14 – 09:57</span>JR 大宮站早餐後搭早班上越新幹線 Toki 號（<strong>08:14 開 ➔ 09:09 到</strong>，或 <strong>09:02 開 ➔ 09:57 到</strong>，車程 55 分鐘），抵達越後湯澤站後步行 3 分鐘先去<strong>雪の花</strong>寄存大喼。</li>
-          <li><span class="time-pill">10:15 – 12:45</span><strong>坐纜車上山玩雪／滑雪：</strong>步行 8 分鐘到<strong>「湯澤高原滑雪場／全景公園（Yuzawa Kogen）」</strong>，搭 166 人座空中纜車 7 分鐘直達山頂——山頂既有初學者雪道與雪具租借，亦有唔識滑雪都玩得嘅「Snow Land 雪上樂園」同雪山全景觀景台 <span class="close-pill">🕒 冬季纜車 08:40–17:00｜上山尾班 16:20</span>。</li>
-          <li><span class="time-pill">13:00 – 14:45</span>落山返越後湯澤站內「CoCoLo 湯澤」食<strong>へぎそば蕎麥麵／魚沼越光米釜飯（雪ん洞爆彈飯糰）</strong> <span class="close-pill">🕒 商場與食肆一般 09:00–19:00</span>、體驗<strong>「ぽんしゅ館」¥500 試飲 5 款新潟清酒</strong> <span class="close-pill">🕒 營業 09:30–19:00｜最後試飲 18:45</span>，並順道確認西口外「雪國觀光舍」翌日集合點。</li>
-          <li><span class="time-pill">15:00 – 22:30</span><strong>15:00 起辦理入住「湯けむりの宿 雪の花」</strong>，現場優先搶訂 <strong>17:30 第一輪和會席晚餐</strong>及預約翌朝 <strong>07:30 最早早餐</strong>；晚上享用房內風呂及 6 樓 <strong>3 間免費私人貸切湯屋</strong>（免預約，見空燈指示牌即入內鎖門），<strong>22:00</strong> 再落 2 樓食免費夜鳴拉麵 <span class="close-pill">🕒 夜鳴拉麵 22:00–23:00</span>。</li>
-        </ul>
-        <div class="btn-group-label">♨️ 已訂旅館、玩雪纜車與美食定位</div>
-        <div class="btn-row">
-          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=湯けむりの宿+雪の花+越後湯沢" target="_blank" rel="noopener noreferrer">♨️ 湯けむりの宿 雪の花</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=湯沢高原ロープウェイ" target="_blank" rel="noopener noreferrer">🚡 湯澤高原纜車／雪上樂園</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=雪ん洞+越後湯沢駅" target="_blank" rel="noopener noreferrer">🍙 爆彈飯糰／釜飯</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ぽんしゅ館+越後湯沢驛店" target="_blank" rel="noopener noreferrer">🍶 越後清酒博物館</a>
+            <ul class="timeline">
+              <li><span class="time-pill">08:14 – 09:57</span>JR 大宮站早餐後搭早班上越新幹線 Toki 號（<strong>08:14 開 ➔ 09:09 到</strong>，或 <strong>09:02 開 ➔ 09:57 到</strong>，車程 55 分鐘），抵達越後湯澤站後步行 3 分鐘先去<strong>雪の花</strong>寄存大喼。</li>
+              <li><span class="time-pill">10:15 – 12:45</span><strong>坐纜車上山玩雪／滑雪：</strong>步行 8 分鐘到<strong>「湯澤高原滑雪場／全景公園（Yuzawa Kogen）」</strong>，搭 166 人座空中纜車 7 分鐘直達山頂——山頂既有初學者雪道與雪具租借，亦有唔識滑雪都玩得嘅「Snow Land 雪上樂園」同雪山全景觀景台 <span class="close-pill">🕒 冬季纜車 08:40–17:00｜上山尾班 16:20</span>。</li>
+              <li><span class="time-pill">13:00 – 14:45</span>落山返越後湯澤站內「CoCoLo 湯澤」食<strong>へぎそば蕎麥麵／魚沼越光米釜飯（雪ん洞爆彈飯糰）</strong> <span class="close-pill">🕒 商場與食肆一般 09:00–19:00</span>、體驗<strong>「ぽんしゅ館」¥500 試飲 5 款新潟清酒</strong> <span class="close-pill">🕒 營業 09:30–19:00｜最後試飲 18:45</span>，並順道確認西口外「雪國觀光舍」翌日集合點。</li>
+              <li><span class="time-pill">15:00 – 22:30</span><strong>15:00 起辦理入住「湯けむりの宿 雪の花」</strong>，現場優先搶訂 <strong>17:30 第一輪和會席晚餐</strong>及預約翌朝 <strong>07:30 最早早餐</strong>；晚上享用房內風呂及 6 樓 <strong>3 間免費私人貸切湯屋</strong>（免預約，見空燈指示牌即入內鎖門），<strong>22:00</strong> 再落 2 樓食免費夜鳴拉麵 <span class="close-pill">🕒 夜鳴拉麵 22:00–23:00</span>。</li>
+            </ul>
+            <div class="btn-group-label">♨️ 已訂旅館、玩雪纜車與美食定位</div>
+            <div class="btn-row">
+              <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=湯けむりの宿+雪の花+越後湯沢" target="_blank" rel="noopener noreferrer">♨️ 湯けむりの宿 雪の花 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=湯沢高原ロープウェイ" target="_blank" rel="noopener noreferrer">🚡 湯澤高原纜車／雪上樂園 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=雪ん洞+越後湯沢駅" target="_blank" rel="noopener noreferrer">🍙 爆彈飯糰／釜飯 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=ぽんしゅ館+越後湯沢驛店" target="_blank" rel="noopener noreferrer">🍶 越後清酒博物館 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -613,49 +653,53 @@
             <span class="day-stay pending">🏨 下午至晚間路線：暫未決定（待定）</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">JR East Pass 第 9 日</span>
-          <button type="button" class="pin-btn" onclick="pinDay(9)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">JR East Pass 第 9 日</span>
+              <button type="button" class="pin-btn" onclick="pinDay(9)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass fixed-card">
-          <div class="tp-route">
-            <span>越後湯澤西口（09:40報到）➔ 清津峽隧道 ➔ 返西口</span>
-            <span class="tp-time fixed mono">09:50 – 12:30</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>雪國觀光舍直通 Tour Bus 第 1 便（12:00 回程發車）</span>
-            <span class="t-tag fixed-ok">🟢 已定實預約套票・09:40 前報到</span>
-          </div>
-        </div>
+            <div class="transit-pass fixed-card">
+              <div class="tp-route">
+                <span>越後湯澤西口（09:40報到）➔ 清津峽隧道 ➔ 返西口</span>
+                <span class="tp-time fixed mono">09:50 – 12:30</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>雪國觀光舍直通 Tour Bus 第 1 便（12:00 回程發車）</span>
+                <span class="t-tag fixed-ok">🟢 已定實預約套票・09:40 前報到</span>
+              </div>
+            </div>
 
-        <div class="transit-pass tbd-card">
-          <div class="tp-route">
-            <span>越後湯澤 ➔ 下午目的地（待定）</span>
-            <span class="tp-time tbd mono">14:00 之後【待定】</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>JR East Pass 仍有效（上越／北陸新幹線均可免費乘搭）</span>
-            <span class="t-tag tbd-purple">🟣 待定路線班次</span>
-          </div>
-        </div>
+            <div class="transit-pass tbd-card">
+              <div class="tp-route">
+                <span>越後湯澤 ➔ 下午目的地（待定）</span>
+                <span class="tp-time tbd mono">14:00 之後【待定】</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>JR East Pass 仍有效（上越／北陸新幹線均可免費乘搭）</span>
+                <span class="t-tag tbd-purple">🟣 待定路線班次</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">07:30 – 09:15</span>於雪之花 2 樓享用和食膳早餐 ➔ <strong>09:15 辦理退房並於 1 樓前台免費寄存大喼</strong>，輕裝步行 3 分鐘平路前往越後湯澤站西口外「雪國觀光舍」。</li>
-          <li><span class="time-pill">09:40 – 12:30</span><strong>最遲 09:40 前於「雪國觀光舍」報到領票</strong> ➔ 搭已預約之 <strong>09:50 直通 Tour Bus（第 1 便）</strong>（10:20 直達清津峽第 1 駐車場），步行入「<strong>清津峽溪谷隧道</strong>」拍攝雪景水鏡倒影 <span class="close-pill">🕒 12月冬季縮短時間 09:00–16:00｜最後接待 15:30</span>；<strong>12:00 準時於停車場搭回程巴士 ➔ 12:30 返抵越後湯澤站西口</strong>。</li>
-          <li><span class="time-pill">12:35 – 14:00</span>行返雪の花取回大喼，於越後湯澤站前食午餐。</li>
-          <li><span class="time-pill">14:00 之後</span><strong>【待定中】</strong>視乎最終決定前往輕井澤、橫濱或提前返回東京上野。</li>
-        </ul>
-        <div class="btn-group-label">🚌 報到點與景點定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://select-type.com/rsv/?id=tGxQklTCfGU" target="_blank" rel="noopener noreferrer">🎫 清津峽巴士預約網</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=雪国観光舎+越後湯沢" target="_blank" rel="noopener noreferrer">📍 報到點：雪國觀光舍</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kiyotsu+Gorge+Tunnel" target="_blank" rel="noopener noreferrer">📍 清津峽溪谷隧道</a>
+            <ul class="timeline">
+              <li><span class="time-pill">07:30 – 09:15</span>於雪之花 2 樓享用和食膳早餐 ➔ <strong>09:15 辦理退房並於 1 樓前台免費寄存大喼</strong>，輕裝步行 3 分鐘平路前往越後湯澤站西口外「雪國觀光舍」。</li>
+              <li><span class="time-pill">09:40 – 12:30</span><strong>最遲 09:40 前於「雪國觀光舍」報到領票</strong> ➔ 搭已預約之 <strong>09:50 直通 Tour Bus（第 1 便）</strong>（10:20 直達清津峽第 1 駐車場），步行入「<strong>清津峽溪谷隧道</strong>」拍攝雪景水鏡倒影 <span class="close-pill">🕒 12月冬季縮短時間 09:00–16:00｜最後接待 15:30</span>；<strong>12:00 準時於停車場搭回程巴士 ➔ 12:30 返抵越後湯澤站西口</strong>。</li>
+              <li><span class="time-pill">12:35 – 14:00</span>行返雪の花取回大喼，於越後湯澤站前食午餐。</li>
+              <li><span class="time-pill">14:00 之後</span><strong>【待定中】</strong>視乎最終決定前往輕井澤、橫濱或提前返回東京上野。</li>
+            </ul>
+            <div class="btn-group-label">🚌 報到點與景點定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://select-type.com/rsv/?id=tGxQklTCfGU" target="_blank" rel="noopener noreferrer">🎫 清津峽巴士預約網 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=雪国観光舎+越後湯沢" target="_blank" rel="noopener noreferrer">📍 報到點：雪國觀光舍 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Kiyotsu+Gorge+Tunnel" target="_blank" rel="noopener noreferrer">📍 清津峽溪谷隧道 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -670,34 +714,38 @@
             <span class="day-stay">✅ 已訂：上野燦路都星辰大飯店 (1)</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--gold);font-weight:700;">⚠️ 10 日 JR East Pass 最後有效日｜訂單編號：6225748604</span>
-          <button type="button" class="pin-btn" onclick="pinDay(10)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note warn">⚠️ 10 日 JR East Pass 最後有效日｜訂單編號：6225748604</span>
+              <button type="button" class="pin-btn" onclick="pinDay(10)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass tbd-card">
-          <div class="tp-route">
-            <span>日間路線及車程（待定） ➔ JR 上野站</span>
-            <span class="tp-time tbd mono">日間【待定】</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>今日為 10 日 JR East Pass 最後有效日（所有 JR 新幹線／JR 近郊線免費）</span>
-            <span class="t-tag tbd-purple">🟣 待定路線班次</span>
-          </div>
-        </div>
+            <div class="transit-pass tbd-card">
+              <div class="tp-route">
+                <span>日間路線及車程（待定） ➔ JR 上野站</span>
+                <span class="tp-time tbd mono">日間【待定】</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>今日為 10 日 JR East Pass 最後有效日（所有 JR 新幹線／JR 近郊線免費）</span>
+                <span class="t-tag tbd-purple">🟣 待定路線班次</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">日間時段</span><strong>【待定中】</strong>（提示：今日為 10 日 JR East Pass 最後一日有效日，所有 JR 新幹線／JR 近郊線均免費）。</li>
-          <li><span class="time-pill">晚上入住</span>辦理入住已預訂之<strong>上野燦路都星辰大飯店（Hotel Sunroute "Stella" Ueno）</strong>（地址：東京都台東區上野 7-7-1，JR 上野站入谷口步行約 2 分鐘，連住 2 晚 <span class="close-pill">🕒 入住時間 14:00 起</span>）。</li>
-        </ul>
-        <div class="btn-group-label">🏨 已訂酒店定位</div>
-        <div class="btn-row">
-          <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Hotel+Sunroute+Stella+Ueno" target="_blank" rel="noopener noreferrer">🏨 上野燦路都星辰大飯店</a>
-          <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=Ameyoko+Shopping+District+Ueno" target="_blank" rel="noopener noreferrer">🍢 上野阿美橫丁</a>
+            <ul class="timeline">
+              <li><span class="time-pill">日間時段</span><strong>【待定中】</strong>（提示：今日為 10 日 JR East Pass 最後一日有效日，所有 JR 新幹線／JR 近郊線均免費）。</li>
+              <li><span class="time-pill">晚上入住</span>辦理入住已預訂之<strong>上野燦路都星辰大飯店（Hotel Sunroute "Stella" Ueno）</strong>（地址：東京都台東區上野 7-7-1，JR 上野站入谷口步行約 2 分鐘，連住 2 晚 <span class="close-pill">🕒 入住時間 14:00 起</span>）。</li>
+            </ul>
+            <div class="btn-group-label">🏨 已訂酒店定位</div>
+            <div class="btn-row">
+              <a class="mini-btn hotel" href="https://www.google.com/maps/search/?api=1&query=Hotel+Sunroute+Stella+Ueno" target="_blank" rel="noopener noreferrer">🏨 上野燦路都星辰大飯店 ↗</a>
+              <a class="mini-btn food" href="https://www.google.com/maps/search/?api=1&query=Ameyoko+Shopping+District+Ueno" target="_blank" rel="noopener noreferrer">🍢 上野阿美橫丁 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -712,36 +760,40 @@
             <span class="day-stay">✅ 已訂：上野燦路都星辰大飯店 (2)</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--muted);">💡 JR Pass 已於 12/23 到期｜地鐵可用 Android 手機信用卡感應拍卡／JR 買紙飛或實體 Suica</span>
-          <button type="button" class="pin-btn" onclick="pinDay(11)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note">💡 JR Pass 已於 12/23 到期｜地鐵可用 Android 手機信用卡感應拍卡／JR 買紙飛或實體 Suica</span>
+              <button type="button" class="pin-btn" onclick="pinDay(11)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>上野 ➔ 池袋 (JR山手線 16m) ➔ 表參道／六本木 ➔ 上野 (日比谷線 28m)</span>
-            <span class="tp-time plan mono">市區密車・約 3–5 分鐘一班</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>東京地鐵可直接用 Android Google Wallet 信用卡拍卡；JR 線買紙飛或實體 Suica</span>
-            <span class="t-tag plan-blue">🔵 建議路線・隨到隨搭（無須劃位）</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>上野 ➔ 池袋 (JR山手線 16m) ➔ 表參道／六本木 ➔ 上野 (日比谷線 28m)</span>
+                <span class="tp-time plan mono">市區密車・約 3–5 分鐘一班</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>東京地鐵可直接用 Android Google Wallet 信用卡拍卡；JR 線買紙飛或實體 Suica</span>
+                <span class="t-tag plan-blue">🔵 建議路線・隨到隨搭（無須劃位）</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">10:30 – 13:00</span>上午輕鬆起床，於上野／銀座一帶歎咖啡及早午餐（由上野搭東京地鐵銀座線可直接用 Android 手機 Google Wallet 信用卡感應拍卡入閘）。</li>
-          <li><span class="time-pill">13:30 – 17:30</span><strong>下午回池袋行街：</strong>由上野搭 JR 山手線（16 分鐘直達，買紙飛或用實體 Suica）前往「池袋站」，逛 <strong>Sunshine City、池袋 PARCO、東武／西武百貨</strong>及動漫精品街 <span class="close-pill">🕒 百貨及商場一般 20:00–21:00 閉館</span>。</li>
-          <li><span class="time-pill">18:00 – 21:30</span><strong>晚上平安夜聖誕燈飾：</strong>由池袋搭東京地鐵有樂町線／副都心線（拍手機信用卡）前往<strong>表參道櫸樹燈飾</strong> <span class="close-pill">🕒 亮燈至 22:00</span>，再轉乘地鐵前往<strong>「六本木新城櫸坂通（Keyakizaka）」</strong>欣賞銀白燈海與東京鐵塔同框夜景 <span class="close-pill">🕒 亮燈 17:00–23:00</span>（回程搭地鐵日比谷線由六本木站一程直達上野站，約 28 分鐘）。</li>
-        </ul>
-        <div class="btn-group-label">🛍️ 池袋行街與聖誕燈飾定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Sunshine+City+Ikebukuro" target="_blank" rel="noopener noreferrer">🛍️ 池袋 Sunshine City</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Omotesando+Hills+Tokyo" target="_blank" rel="noopener noreferrer">✨ 表參道燈飾</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Roppongi+Hills+Keyakizaka" target="_blank" rel="noopener noreferrer">🎄 六本木櫸坂通</a>
+            <ul class="timeline">
+              <li><span class="time-pill">10:30 – 13:00</span>上午輕鬆起床，於上野／銀座一帶歎咖啡及早午餐（由上野搭東京地鐵銀座線可直接用 Android 手機 Google Wallet 信用卡感應拍卡入閘）。</li>
+              <li><span class="time-pill">13:30 – 17:30</span><strong>下午回池袋行街：</strong>由上野搭 JR 山手線（16 分鐘直達，買紙飛或用實體 Suica）前往「池袋站」，逛 <strong>Sunshine City、池袋 PARCO、東武／西武百貨</strong>及動漫精品街 <span class="close-pill">🕒 百貨及商場一般 20:00–21:00 閉館</span>。</li>
+              <li><span class="time-pill">18:00 – 21:30</span><strong>晚上平安夜聖誕燈飾：</strong>由池袋搭東京地鐵有樂町線／副都心線（拍手機信用卡）前往<strong>表參道櫸樹燈飾</strong> <span class="close-pill">🕒 亮燈至 22:00</span>，再轉乘地鐵前往<strong>「六本木新城櫸坂通（Keyakizaka）」</strong>欣賞銀白燈海與東京鐵塔同框夜景 <span class="close-pill">🕒 亮燈 17:00–23:00</span>（回程搭地鐵日比谷線由六本木站一程直達上野站，約 28 分鐘）。</li>
+            </ul>
+            <div class="btn-group-label">🛍️ 池袋行街與聖誕燈飾定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Sunshine+City+Ikebukuro" target="_blank" rel="noopener noreferrer">🛍️ 池袋 Sunshine City ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Omotesando+Hills+Tokyo" target="_blank" rel="noopener noreferrer">✨ 表參道燈飾 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Roppongi+Hills+Keyakizaka" target="_blank" rel="noopener noreferrer">🎄 六本木櫸坂通 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -756,52 +808,56 @@
             <span class="day-stay">🏠 23:45 返抵香港機場 T1</span>
           </div>
         </div>
-        <span class="chevron">▼</span>
+        <span class="chevron" aria-hidden="true">▼</span>
       </div>
-      <div class="day-body">
-        <div class="day-top-bar">
-          <span style="font-size:12px;color:var(--red);font-weight:700;">🚨 離境退稅生死順序日</span>
-          <button type="button" class="pin-btn" onclick="pinDay(12)">📌 釘選為今日焦點</button>
-        </div>
+      <div class="day-collapse">
+        <div class="day-collapse-inner">
+          <div class="day-body">
+            <div class="day-top-bar">
+              <span class="day-note danger">🚨 離境退稅生死順序日</span>
+              <button type="button" class="pin-btn" onclick="pinDay(12)">📌 釘選為焦點日</button>
+            </div>
 
-        <div class="transit-pass">
-          <div class="tp-route">
-            <span>京成上野站 ➔ 成田機場第2・第3候機樓站（京成 Skyliner）</span>
-            <span class="tp-time plan mono">16:00 – 16:41</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>全車指定席（車程 41 分鐘・自費 ¥2,580，建議前 1–2 日先換票）</span>
-            <span class="t-tag plan-blue">🔵 建議／待購票班次</span>
-          </div>
-        </div>
+            <div class="transit-pass">
+              <div class="tp-route">
+                <span>京成上野站 ➔ 成田機場第2・第3候機樓站（京成 Skyliner）</span>
+                <span class="tp-time plan mono">16:00 – 16:41</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>全車指定席（車程 41 分鐘・自費 ¥2,580，建議前 1–2 日先換票）</span>
+                <span class="t-tag plan-blue">🔵 建議／待購票班次</span>
+              </div>
+            </div>
 
-        <div class="transit-pass fixed-card">
-          <div class="tp-route">
-            <span>成田機場 T3 ➔ 香港國際機場 T1（Jetstar GK027）</span>
-            <span class="tp-time fixed mono">19:30 – 23:45</span>
-          </div>
-          <div class="tp-divider"></div>
-          <div class="tp-footer">
-            <span>捷星航空直航返港（起飛前 60 分鐘截止寄艙）</span>
-            <span class="t-tag fixed-ok">🟢 已定實回程航班</span>
-          </div>
-        </div>
+            <div class="transit-pass fixed-card">
+              <div class="tp-route">
+                <span>成田機場 T3 ➔ 香港國際機場 T1（Jetstar GK027）</span>
+                <span class="tp-time fixed mono">19:30 – 23:45</span>
+              </div>
+              <div class="tp-divider"></div>
+              <div class="tp-footer">
+                <span>捷星航空直航返港（起飛前 60 分鐘截止寄艙）</span>
+                <span class="t-tag fixed-ok">🟢 已定實回程航班</span>
+              </div>
+            </div>
 
-        <ul class="timeline">
-          <li><span class="time-pill">10:30 – 15:15</span>退房寄存行李於上野燦路都星辰大飯店 ➔ 於<strong>阿美橫丁、多慶屋、Parco_ya</strong>作最後手信藥妝衝刺及食午餐 <span class="close-pill">🕒 多慶屋 09:00–22:00｜Parco_ya 10:00–20:00｜阿美橫丁街舖約 10:00–19:30</span>（按同一張收據分袋裝好戰利品，切勿於日本境內拆封消耗品）。</li>
-          <li><span class="time-pill">15:30 – 17:00</span>返酒店取行李 ➔ 步行至「京成上野站」乘 <strong>16:00 開出之全車指定席「Skyliner」</strong>（16:41 抵達成田機場第 2・第 3 候機樓站），步行有蓋通道 15 分鐘抵達 T3。</li>
-          <li><span class="time-pill">17:05 – 18:15</span><strong>先過 T3 2樓海關自助退稅機台掃護照（或於指定 Wi-Fi 區用 Visit Japan Web 確認）➔ 顯示綠燈後再去 Jetstar 櫃位寄艙</strong>。</li>
-          <li><span class="time-pill">19:30 – 23:45</span>乘搭已定實之 <strong>19:30–23:45</strong> Jetstar GK027 起飛返港，23:45 返抵香港 T1。</li>
-        </ul>
-        <div class="alert-box red">
-          <strong>🚨 機場生死順序：</strong>2026年11月起日本改行「先付後退（リファンド方式）」新制，<strong>千萬唔好一到 T3 就去捷星寄大喼</strong>！必須推齊所有免稅戰利品先去 T3 2樓海關自助機台嘟護照，螢幕顯示「GREEN」先去寄艙（若中「RED」須即場帶齊貨品到旁邊海關櫃檯開箱核對；若大喼已寄艙會無法驗貨而喪失整筆退稅）。
-        </div>
-        <div class="btn-group-label">🛍️ 最後購物與機場定位</div>
-        <div class="btn-row">
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Takeya+Okachimachi+Ueno" target="_blank" rel="noopener noreferrer">🛒 多慶屋 御徒町店</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Keisei+Ueno+Station" target="_blank" rel="noopener noreferrer">🚄 京成上野站</a>
-          <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+3" target="_blank" rel="noopener noreferrer">✈️ 成田機場 T3</a>
+            <ul class="timeline">
+              <li><span class="time-pill">10:30 – 15:15</span>退房寄存行李於上野燦路都星辰大飯店 ➔ 於<strong>阿美橫丁、多慶屋、Parco_ya</strong>作最後手信藥妝衝刺及食午餐 <span class="close-pill">🕒 多慶屋 09:00–22:00｜Parco_ya 10:00–20:00｜阿美橫丁街舖約 10:00–19:30</span>（按同一張收據分袋裝好戰利品，切勿於日本境內拆封消耗品）。</li>
+              <li><span class="time-pill">15:30 – 17:00</span>返酒店取行李 ➔ 步行至「京成上野站」乘 <strong>16:00 開出之全車指定席「Skyliner」</strong>（16:41 抵達成田機場第 2・第 3 候機樓站），步行有蓋通道 15 分鐘抵達 T3。</li>
+              <li><span class="time-pill">17:05 – 18:15</span><strong>先過 T3 2樓海關自助退稅機台掃護照（或於指定 Wi-Fi 區用 Visit Japan Web 確認）➔ 顯示綠燈後再去 Jetstar 櫃位寄艙</strong>。</li>
+              <li><span class="time-pill">19:30 – 23:45</span>乘搭已定實之 <strong>19:30–23:45</strong> Jetstar GK027 起飛返港，23:45 返抵香港 T1。</li>
+            </ul>
+            <div class="alert-box red">
+              <strong>🚨 機場生死順序：</strong>2026年11月起日本改行「先付後退（リファンド方式）」新制，<strong>千萬唔好一到 T3 就去捷星寄大喼</strong>！必須推齊所有免稅戰利品先去 T3 2樓海關自助機台嘟護照，螢幕顯示「GREEN」先去寄艙（若中「RED」須即場帶齊貨品到旁邊海關櫃檯開箱核對；若大喼已寄艙會無法驗貨而喪失整筆退稅）。
+            </div>
+            <div class="btn-group-label">🛍️ 最後購物與機場定位</div>
+            <div class="btn-row">
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Takeya+Okachimachi+Ueno" target="_blank" rel="noopener noreferrer">🛒 多慶屋 御徒町店 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Keisei+Ueno+Station" target="_blank" rel="noopener noreferrer">🚄 京成上野站 ↗</a>
+              <a class="mini-btn" href="https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+3" target="_blank" rel="noopener noreferrer">✈️ 成田機場 T3 ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -952,13 +1008,13 @@
 
     <div class="sec-title">🔐 離線預約編號與 QR Code／憑證圖庫（已預載你的確認編號）</div>
     <div class="card" style="margin-bottom:16px;">
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-        已自動填入你截圖中的 6 組確認編號，並配合 PWA 離線快取！支援<strong>上傳截圖／車票相片</strong>，或按<strong>「📱 文字轉 QR Code」</strong>離線生成二維碼（點擊縮圖可全螢幕白底亮屏給機器掃描）。
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">
+        已自動填入 6 組確認編號並配合 PWA 離線快取！支援<strong>上傳截圖／車票相片</strong>，或按<strong>「📱 轉 QR」</strong>離線生成二維碼（點擊縮圖可全螢幕白底亮屏並自動防熄芒）。
       </p>
 
       <div class="vault-toolbar">
-        <button type="button" class="v-btn qr" onclick="toggleAddVaultForm()">➕ 新增自訂預約 / QR 憑證</button>
-        <div style="display:flex;gap:6px;">
+        <button type="button" class="v-btn qr" onclick="toggleAddVaultForm()">➕ 新增自訂預約 / QR</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="v-btn" onclick="exportVaultBackup()">💾 匯出備份</button>
           <button type="button" class="v-btn" onclick="document.getElementById('importFile').click()">📂 匯入還原</button>
           <input type="file" id="importFile" accept=".json" style="display:none" onchange="importVaultBackup(event)">
@@ -1010,39 +1066,39 @@
     <div class="link-grid">
       <a class="ext-link" href="https://www.eki-net.com/en/jreast-train-reservation/Top/Index" target="_blank" rel="noopener noreferrer">
         <span>🚄 JR-EAST Train Reservation（買 Pass & 劃位）</span>
-        <span class="tag">必備官網</span>
+        <span class="tag">必備官網 ↗</span>
       </a>
       <a class="ext-link" href="https://www.jrbustohoku.co.jp/route/11/283/" target="_blank" rel="noopener noreferrer">
         <span>🚌 JR 巴士東北「八甲田號」時刻表</span>
-        <span class="tag ok">已訂 08:10</span>
+        <span class="tag ok">已訂 08:10 ↗</span>
       </a>
       <a class="ext-link" href="https://hoshinoresorts.com/ja/hotels/aomoriya/access/" target="_blank" rel="noopener noreferrer">
         <span>🏮 星野集團 青森屋 免費接駁專車預約</span>
-        <span class="tag warn">前1日預約</span>
+        <span class="tag warn">前1日預約 ↗</span>
       </a>
       <a class="ext-link" href="https://www.toutetsu.co.jp/jikoku/towada-misawa.htm" target="_blank" rel="noopener noreferrer">
         <span>🎨 十和田觀光電鐵巴士（三澤 ⇄ 美術館）</span>
-        <span class="tag">免預約</span>
+        <span class="tag">免預約 ↗</span>
       </a>
       <a class="ext-link" href="https://ugokotsu.co.jp/wp-content/jikoku/latest/tazawa2026.pdf" target="_blank" rel="noopener noreferrer">
         <span>🌊 羽後交通「田澤湖一周線」PDF 時刻表</span>
-        <span class="tag">免預約</span>
+        <span class="tag">免預約 ↗</span>
       </a>
       <a class="ext-link" href="http://london-taxi.jp/saruyu_reserve_2/" target="_blank" rel="noopener noreferrer">
         <span>📝 大內宿「猿游號」優先留位表單</span>
-        <span class="tag warn">前1日19:00止</span>
+        <span class="tag warn">前1日19:00止 ↗</span>
       </a>
       <a class="ext-link" href="https://dormy-hotels.com/resort/hotels/yukinohana/" target="_blank" rel="noopener noreferrer">
         <span>♨️ 湯けむりの宿 雪の花（Day 8 官網）</span>
-        <span class="tag ok">已預訂</span>
+        <span class="tag ok">已預訂 ↗</span>
       </a>
       <a class="ext-link" href="https://select-type.com/rsv/?id=tGxQklTCfGU" target="_blank" rel="noopener noreferrer">
         <span>🎫 雪國觀光舍「清津峽巴士」預約（用日文版）</span>
-        <span class="tag warn">12/22 09:50</span>
+        <span class="tag warn">12/22 09:50 ↗</span>
       </a>
       <a class="ext-link" href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener noreferrer">
         <span>🛂 Visit Japan Web（入境 & 機場退稅確認）</span>
-        <span class="tag">退稅必備</span>
+        <span class="tag">退稅必備 ↗</span>
       </a>
     </div>
   </div>
@@ -1057,11 +1113,8 @@
 
 </div>
 
-<!-- 右下角情境日文 SOS 浮動球 -->
-<button type="button" class="sos-fab" onclick="openSosForFocused()">🗣️ SOS日文</button>
-
-<!-- 底部手機 App 導航列 -->
-<nav class="bottom-dock">
+<!-- 底部 5 格原生 App 導航列（SOS 整合正中微凸，徹底零遮擋） -->
+<nav class="bottom-dock" aria-label="主導航">
   <button type="button" class="dock-btn active" data-view="view-daily" onclick="switchTab('view-daily', this)">
     <span class="icon">📍</span>
     <span class="lbl">每日行程</span>
@@ -1070,46 +1123,54 @@
     <span class="icon">📅</span>
     <span class="lbl">12日總覽</span>
   </button>
+  <button type="button" class="dock-btn dock-sos" onclick="openSosForFocused()" aria-label="開啟當日日文救命指差卡">
+    <span class="sos-orb">🗣️</span>
+    <span class="lbl">SOS日文</span>
+  </button>
   <button type="button" class="dock-btn" data-view="view-vault" onclick="switchTab('view-vault', this)">
     <span class="icon">🎫</span>
     <span class="lbl">QR/編號庫</span>
   </button>
   <button type="button" class="dock-btn" data-view="view-jp" onclick="switchTab('view-jp', this)">
-    <span class="icon">🗣️</span>
-    <span class="lbl">日文救命卡</span>
+    <span class="icon">💬</span>
+    <span class="lbl">全部日文</span>
   </button>
 </nav>
 
-<!-- 全螢幕日文大字卡 Modal -->
+<!-- 全螢幕日文大字卡 Modal（支援向下掃關閉＋自動防熄芒） -->
 <div class="modal-backdrop" id="jpModal" onclick="closeJpModal(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
+  <div class="modal-box" id="jpModalBox" onclick="event.stopPropagation()">
+    <div class="modal-handle" aria-hidden="true"></div>
     <div class="modal-switcher" id="modalSwitcher"></div>
+    <div class="wake-pill" id="jpWakeHint">🔆 螢幕防休眠已啟動</div>
     <div class="modal-tag" id="modalLabel"></div>
     <div class="modal-jp" id="modalJpText"></div>
     <div class="modal-zh" id="modalZhText"></div>
-    <div style="display:flex;gap:10px;justify-content:center;">
-      <button type="button" class="modal-close" style="background:#0284c7;" onclick="copyModalJp()">📋 複製日文</button>
+    <div class="modal-btn-row">
+      <button type="button" class="modal-close primary" onclick="copyModalJp()">📋 複製日文</button>
       <button type="button" class="modal-close" onclick="closeJpModal()">✕ 關閉</button>
     </div>
   </div>
 </div>
 
-<!-- 全螢幕 QR Code / 憑證圖片掃描彈窗 -->
+<!-- 全螢幕 QR Code / 憑證圖片掃描彈窗（支援向下掃關閉＋自動防熄芒） -->
 <div class="modal-backdrop" id="scanModal" onclick="closeScanModal(event)">
-  <div class="modal-box" onclick="event.stopPropagation()">
+  <div class="modal-box" id="scanModalBox" onclick="event.stopPropagation()">
+    <div class="modal-handle" aria-hidden="true"></div>
+    <div class="wake-pill" id="scanWakeHint">🔆 螢幕防休眠已啟動</div>
     <div class="modal-tag" id="scanModalTitle"></div>
     <img id="scanModalImg" class="scan-img" alt="QR Code / 憑證圖片">
     <div id="scanModalCode" class="scan-code-box mono"></div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-      <button type="button" class="modal-close" style="background:#0284c7;" onclick="copyScanCode()">📋 複製編號</button>
-      <button type="button" class="modal-close" onclick="closeScanModal()">✕ 關閉亮屏展示</button>
+    <div class="modal-btn-row">
+      <button type="button" class="modal-close primary" onclick="copyScanCode()">📋 複製編號</button>
+      <button type="button" class="modal-close" onclick="closeScanModal()">✕ 關閉亮屏</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast">已複製！</div>
 
-<script src="./bokeh-bg.js?v=20261130"></script>
-<script src="./app.js?v=20261130"></script>
+<script src="./bokeh-bg.js?v=20261130b"></script>
+<script src="./app.js?v=20261130b"></script>
 </body>
 </html>
