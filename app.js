@@ -1,4 +1,56 @@
 // =========================================================
+// 0. 觸覺回饋 (Android 輕微震動) 與 Screen Wake Lock 防熄芒
+// =========================================================
+function haptic(ms = 10) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(ms);
+  } catch (e) {}
+}
+
+let wakeLockSentinel = null;
+
+function setWakeHintUI(active) {
+  const h1 = document.getElementById('jpWakeHint');
+  const h2 = document.getElementById('scanWakeHint');
+  if (h1) h1.classList.toggle('active', active);
+  if (h2) h2.classList.toggle('active', active);
+}
+
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+  try {
+    if (wakeLockSentinel) return;
+    wakeLockSentinel = await navigator.wakeLock.request('screen');
+    setWakeHintUI(true);
+    wakeLockSentinel.addEventListener('release', () => {
+      wakeLockSentinel = null;
+      setWakeHintUI(false);
+    });
+  } catch (err) {
+    setWakeHintUI(false);
+  }
+}
+
+async function releaseWakeLock() {
+  try {
+    if (wakeLockSentinel) {
+      await wakeLockSentinel.release();
+      wakeLockSentinel = null;
+    }
+  } catch (err) {}
+  setWakeHintUI(false);
+}
+
+document.addEventListener('visibilitychange', () => {
+  const anyModalOpen =
+    document.getElementById('jpModal')?.classList.contains('open') ||
+    document.getElementById('scanModal')?.classList.contains('open');
+  if (!document.hidden && anyModalOpen) {
+    requestWakeLock();
+  }
+});
+
+// =========================================================
 // 1. 純離線 ISO/IEC 18004 QR Code 生成器 (零外部依賴，支援 UTF-8/網址/編號)
 // =========================================================
 const QRGen = (() => {
@@ -280,7 +332,7 @@ function renderVault() {
         <img class="vault-thumb" src="${item.mediaData}" alt="憑證預覽">
         <div class="vault-media-info">
           <span class="vault-media-badge">${item.mediaType === 'qr' ? '📱 已生成離線 QR Code' : '🖼️ 已儲存憑證圖片'}</span>
-          <div class="vault-media-hint">🔍 點擊全螢幕白底亮屏給機器掃描</div>
+          <div class="vault-media-hint">🔍 點擊全螢幕白底亮屏＋防熄芒</div>
           <div class="vault-media-code mono">${escapeHtml(item.code || '（僅儲存圖片憑證）')}</div>
         </div>
       </div>
@@ -297,11 +349,11 @@ function renderVault() {
           oninput="onVaultCodeInput('${item.id}', this.value)">
       </div>
       <div class="vault-tools">
-        <button type="button" class="v-btn" onclick="copyVaultCode('${item.id}')">📋 複製編號</button>
-        <button type="button" class="v-btn qr" onclick="generateVaultQR('${item.id}')">📱 文字轉 QR Code</button>
-        <button type="button" class="v-btn img" onclick="document.getElementById('file_${item.id}').click()">🖼️ 上傳圖片/截圖</button>
+        <button type="button" class="v-btn" onclick="copyVaultCode('${item.id}')">📋 複製</button>
+        <button type="button" class="v-btn qr" onclick="generateVaultQR('${item.id}')">📱 轉 QR</button>
+        <button type="button" class="v-btn img" onclick="document.getElementById('file_${item.id}').click()">🖼️ 上傳截圖</button>
         <input type="file" id="file_${item.id}" accept="image/*" style="display:none" onchange="handleVaultImageUpload('${item.id}', event)">
-        ${item.mediaData ? `<button type="button" class="v-btn clear" onclick="clearVaultMedia('${item.id}')">✕ 移除圖片/QR</button>` : ''}
+        ${item.mediaData ? `<button type="button" class="v-btn clear" onclick="clearVaultMedia('${item.id}')">✕ 移除</button>` : ''}
       </div>
       ${mediaHtml}
     `;
@@ -318,6 +370,7 @@ async function onVaultCodeInput(id, val) {
 }
 
 function copyVaultCode(id) {
+  haptic();
   const item = vaultState[id];
   if (item && item.code && item.code.trim()) {
     copyRawText(item.code.trim());
@@ -327,6 +380,7 @@ function copyVaultCode(id) {
 }
 
 async function generateVaultQR(id) {
+  haptic();
   const item = vaultState[id];
   if (!item || !item.code || !item.code.trim()) {
     showToast('請先喺輸入框填寫編號或網址，再按生成 QR Code！');
@@ -392,6 +446,7 @@ function handleVaultImageUpload(id, event) {
 }
 
 async function clearVaultMedia(id) {
+  haptic();
   if (!vaultState[id]) return;
   vaultState[id].mediaData = '';
   vaultState[id].mediaType = '';
@@ -401,11 +456,13 @@ async function clearVaultMedia(id) {
 }
 
 function toggleAddVaultForm() {
+  haptic();
   const box = document.getElementById('addVaultBox');
   if (box) box.classList.toggle('open');
 }
 
 async function createCustomVaultItem() {
+  haptic();
   const titleInp = document.getElementById('newVaultTitle');
   const codeInp = document.getElementById('newVaultCode');
   const title = titleInp.value.trim();
@@ -429,6 +486,7 @@ async function createCustomVaultItem() {
 }
 
 async function removeCustomVaultItem(id) {
+  haptic();
   delete vaultState[id];
   await dbDeleteItem(id);
   renderVault();
@@ -437,6 +495,7 @@ async function removeCustomVaultItem(id) {
 
 let currentScanCode = '';
 function openScanModal(id) {
+  haptic();
   const item = vaultState[id];
   if (!item || !item.mediaData) return;
   currentScanCode = item.code || '';
@@ -449,23 +508,29 @@ function openScanModal(id) {
   } else {
     codeBox.style.display = 'none';
   }
+  const box = document.getElementById('scanModalBox');
+  if (box) box.style.transform = '';
   document.getElementById('scanModal').classList.add('open');
   document.body.classList.add('modal-open');
+  requestWakeLock();
 }
 
 function closeScanModal(e) {
   if (!e || e.target.id === 'scanModal') {
     document.getElementById('scanModal').classList.remove('open');
     document.body.classList.remove('modal-open');
+    releaseWakeLock();
   }
 }
 
 function copyScanCode() {
+  haptic();
   if (currentScanCode.trim()) copyRawText(currentScanCode.trim());
   else showToast('此項目未填寫文字編號');
 }
 
 function exportVaultBackup() {
+  haptic();
   const payload = JSON.stringify({ exportedAt: new Date().toISOString(), items: vaultState }, null, 2);
   const blob = new Blob([payload], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -603,24 +668,30 @@ function renderJpCards() {
 
 let currentModalIdx = 0;
 function openModalByIdx(idx) {
+  haptic();
   currentModalIdx = idx;
   const item = JP_PHRASES[idx];
   document.getElementById('modalLabel').textContent = item.label;
   document.getElementById('modalJpText').textContent = item.jp;
   document.getElementById('modalZhText').textContent = item.zh;
   document.querySelectorAll('.ms-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  const box = document.getElementById('jpModalBox');
+  if (box) box.style.transform = '';
   document.getElementById('jpModal').classList.add('open');
   document.body.classList.add('modal-open');
+  requestWakeLock();
 }
 
 function closeJpModal(e) {
   if (!e || e.target.id === 'jpModal') {
     document.getElementById('jpModal').classList.remove('open');
     document.body.classList.remove('modal-open');
+    releaseWakeLock();
   }
 }
 
 function copyJpByIdx(idx) {
+  haptic();
   if (JP_PHRASES[idx]) copyRawText(JP_PHRASES[idx].jp);
 }
 
@@ -628,7 +699,6 @@ function copyModalJp() {
   copyJpByIdx(currentModalIdx);
 }
 
-// 支援按 Esc 鍵快速關閉全螢幕彈窗
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeJpModal();
@@ -637,15 +707,46 @@ document.addEventListener('keydown', e => {
 });
 
 // =========================================================
-// 4. 今日 / 釘選焦點系統與導航控制
+// 4. 今日 / 釘選焦點系統、出發倒數、單日預設展開與情境背景連動
 // =========================================================
 let focusedDay = 1;
+
+function getSceneMetaForDay(day) {
+  if ([2, 3, 8].includes(day)) return { key: 'onsen-snow', label: '♨️ 溫泉暖雪' };
+  if ([4, 5, 6, 7, 9].includes(day)) return { key: 'snow', label: '❄️ 雪國飄雪' };
+  return { key: 'christmas', label: '🎄 聖誕散景' };
+}
+
+function updateTripCountdown() {
+  const el = document.getElementById('tripCountdown');
+  if (!el) return;
+  const now = new Date();
+  const start = new Date('2026-12-14T00:00:00+09:00');
+  const end = new Date('2026-12-25T23:59:59+09:00');
+  const msDay = 1000 * 60 * 60 * 24;
+  if (now < start) {
+    const daysLeft = Math.ceil((start - now) / msDay);
+    el.textContent = `⏳ 距離出發 ${daysLeft} 日`;
+  } else if (now <= end) {
+    const dayNum = Math.floor((now - start) / msDay) + 1;
+    el.textContent = `✈️ 旅程 Day ${dayNum} 進行中`;
+  } else {
+    el.textContent = `❄️ 12日11夜冬日回憶`;
+  }
+}
 
 function detectTodayTripDay() {
   const now = new Date();
   const start = new Date('2026-12-14T00:00:00+09:00');
   const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24)) + 1;
   return (diff >= 1 && diff <= 12) ? diff : 1;
+}
+
+function expandOnlyDay(dayNum) {
+  document.querySelectorAll('.day-card').forEach(card => {
+    const d = parseInt(card.getAttribute('data-day'), 10);
+    card.classList.toggle('collapsed', d !== dayNum);
+  });
 }
 
 function initFocusDay() {
@@ -656,28 +757,35 @@ function initFocusDay() {
   } else {
     focusedDay = detectTodayTripDay();
   }
+  // 預設只展開焦點當日，保持清爽專注
+  expandOnlyDay(focusedDay);
   updateFocusUI();
 }
 
 function pinDay(d) {
+  haptic();
   focusedDay = d;
   localStorage.setItem('jp2026_pinned_day', String(d));
   updateFocusUI();
-  showToast(`已將 Day ${d} 釘選為今日焦點！`);
+  showToast(`已將 Day ${d} 釘選為焦點日！`);
 }
 
 function resetFocusToToday() {
+  haptic();
   localStorage.removeItem('jp2026_pinned_day');
   focusedDay = detectTodayTripDay();
+  expandOnlyDay(focusedDay);
   updateFocusUI();
   showToast(`已恢復自動偵測（目前顯示 Day ${focusedDay}）`);
 }
 
 function stepFocusDay(delta) {
+  haptic();
   let next = focusedDay + delta;
   if (next < 1) next = 12;
   if (next > 12) next = 1;
   focusedDay = next;
+  expandOnlyDay(focusedDay);
   updateFocusUI();
 }
 
@@ -698,15 +806,31 @@ function updateFocusUI() {
     const pBtn = c.querySelector('.pin-btn');
     if (pBtn) {
       pBtn.classList.toggle('is-pinned', pinnedHere);
-      pBtn.textContent = pinnedHere ? '✅ 已釘選焦點日' : '📌 釘選為今日焦點';
+      pBtn.textContent = pinnedHere ? '✅ 已釘選焦點日' : '📌 釘選為焦點日';
     }
   });
+
   document.querySelectorAll('.d-chip').forEach(chip => {
-    chip.classList.toggle('active', parseInt(chip.getAttribute('data-d'), 10) === focusedDay);
+    const isAct = parseInt(chip.getAttribute('data-d'), 10) === focusedDay;
+    chip.classList.toggle('active', isAct);
+    if (isAct) {
+      chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   });
+
+  // 同步情境背景與頂部標籤
+  const scene = getSceneMetaForDay(focusedDay);
+  const pill = document.getElementById('scenePill');
+  if (pill) pill.textContent = scene.label;
+  if (window.BokehBG && typeof window.BokehBG.setSceneForDay === 'function') {
+    window.BokehBG.setSceneForDay(focusedDay);
+  }
 }
 
-function jumpToFocusedCard() { jumpToDay('day-' + focusedDay); }
+function jumpToFocusedCard() {
+  haptic();
+  jumpToDay('day-' + focusedDay);
+}
 
 function openSosForFocused() {
   let foundIdx = JP_PHRASES.findIndex(p => p.days.includes(focusedDay));
@@ -715,6 +839,7 @@ function openSosForFocused() {
 }
 
 function switchTab(viewId, btn) {
+  haptic();
   document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
   const view = document.getElementById(viewId);
   if (view) view.classList.add('active');
@@ -725,29 +850,51 @@ function switchTab(viewId, btn) {
     const targetBtn = document.querySelector(`.dock-btn[data-view="${viewId}"]`);
     if (targetBtn) targetBtn.classList.add('active');
   }
+  const stripWrap = document.getElementById('dayStripWrap');
+  if (stripWrap) {
+    stripWrap.classList.toggle('hidden-strip', viewId !== 'view-daily');
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function switchAndJump(dayId) {
   switchTab('view-daily');
-  setTimeout(() => jumpToDay(dayId), 60);
+  setTimeout(() => jumpToDay(dayId), 70);
 }
 
 function jumpToDay(dayId) {
+  haptic();
   const card = document.getElementById(dayId);
   if (!card) return;
+  const targetDay = parseInt(card.getAttribute('data-day'), 10);
+  // 若當日被篩選隱藏，自動切回全部 12 日
+  if (card.classList.contains('hidden')) {
+    const allBtn = document.querySelector('.pill-btn');
+    filterDays('all', allBtn);
+  }
+  expandOnlyDay(targetDay);
   card.classList.remove('hidden', 'collapsed');
-  focusedDay = parseInt(card.getAttribute('data-day'), 10);
+  focusedDay = targetDay;
   updateFocusUI();
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 60);
 }
 
 function toggleDay(dayId) {
+  haptic();
   const card = document.getElementById(dayId);
-  if (card) card.classList.toggle('collapsed');
+  if (!card) return;
+  const willExpand = card.classList.contains('collapsed');
+  card.classList.toggle('collapsed');
+  if (willExpand) {
+    focusedDay = parseInt(card.getAttribute('data-day'), 10);
+    updateFocusUI();
+  }
 }
 
 function toggleAllDays(collapse) {
+  haptic();
   document.querySelectorAll('.day-card').forEach(card => {
     if (collapse) card.classList.add('collapsed');
     else card.classList.remove('collapsed');
@@ -755,27 +902,92 @@ function toggleAllDays(collapse) {
 }
 
 function filterDays(tag, btn) {
+  haptic();
   document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   document.querySelectorAll('.day-card').forEach(card => {
     const tags = card.getAttribute('data-tags') || '';
     if (tag === 'all' || tags.includes(tag)) {
-      card.classList.remove('hidden', 'collapsed');
+      card.classList.remove('hidden');
+      if (tag !== 'all') card.classList.remove('collapsed');
     } else {
       card.classList.add('hidden');
     }
   });
+  if (tag === 'all') {
+    expandOnlyDay(focusedDay);
+  }
 }
 
 // =========================================================
-// 5. 省電／雪地高對比模式開關（連動暫停 bokeh-bg 動畫）
+// 5. 手機手勢：焦點卡左右掃切日 + 彈窗向下掃關閉
+// =========================================================
+function initGestures() {
+  const hero = document.getElementById('focusHero');
+  if (hero) {
+    let startX = 0, startY = 0;
+    hero.addEventListener('touchstart', e => {
+      if (!e.touches[0]) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    hero.addEventListener('touchend', e => {
+      if (!e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        stepFocusDay(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  function bindSwipeDownClose(boxId, closeFn) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+    let startY = 0, dragging = false, deltaY = 0;
+
+    box.addEventListener('touchstart', e => {
+      if (box.scrollTop > 2 || !e.touches[0]) return;
+      startY = e.touches[0].clientY;
+      dragging = true;
+      deltaY = 0;
+      box.style.transition = 'none';
+    }, { passive: true });
+
+    box.addEventListener('touchmove', e => {
+      if (!dragging || !e.touches[0]) return;
+      deltaY = e.touches[0].clientY - startY;
+      if (deltaY > 0) {
+        box.style.transform = `translateY(${Math.min(deltaY * 0.65, 160)}px)`;
+      }
+    }, { passive: true });
+
+    box.addEventListener('touchend', () => {
+      if (!dragging) return;
+      dragging = false;
+      box.style.transition = 'transform 0.18s ease';
+      if (deltaY > 85) {
+        haptic();
+        closeFn();
+      }
+      box.style.transform = '';
+    }, { passive: true });
+  }
+
+  bindSwipeDownClose('jpModalBox', () => closeJpModal());
+  bindSwipeDownClose('scanModalBox', () => closeScanModal());
+}
+
+// =========================================================
+// 6. 省電／雪地高對比模式開關（連動暫停 bokeh-bg 動畫）
 // =========================================================
 function applyEcoMode(enabled) {
   document.body.classList.toggle('eco-mode', enabled);
   const btn = document.getElementById('ecoToggleBtn');
   if (btn) {
     btn.classList.toggle('eco-active', enabled);
-    btn.textContent = enabled ? '⚡ 省電／高對比：開' : '⚡ 省電／高對比：關';
+    btn.textContent = enabled ? '⚡ 省電：開' : '⚡ 省電';
   }
   if (window.BokehBG && typeof window.BokehBG.setPaused === 'function') {
     window.BokehBG.setPaused(enabled);
@@ -790,14 +1002,15 @@ function initEcoMode() {
 }
 
 function toggleEcoMode() {
+  haptic();
   const next = !document.body.classList.contains('eco-mode');
   localStorage.setItem('jp2026_eco_mode', next ? '1' : '0');
   applyEcoMode(next);
-  showToast(next ? '⚡ 已開啟省電／雪地高對比模式（動畫已暫停）' : '✨ 已恢復動態散景背景');
+  showToast(next ? '⚡ 已開啟省電／雪地高對比模式' : '❄️ 已恢復情境冬日動態背景');
 }
 
 // =========================================================
-// 6. 出發前勾選清單、剪貼簿後備複製與 Toast 提示
+// 7. 出發前勾選清單、剪貼簿後備複製與 Toast 提示
 // =========================================================
 document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
   const key = 'jp2026_' + chk.dataset.key;
@@ -812,6 +1025,7 @@ document.querySelectorAll('#checklist input[type="checkbox"]').forEach(chk => {
     chk.closest('.chk-item').classList.add('done');
   }
   chk.addEventListener('change', () => {
+    haptic();
     localStorage.setItem(key, chk.checked ? '1' : '0');
     chk.closest('.chk-item').classList.toggle('done', chk.checked);
   });
@@ -855,7 +1069,7 @@ function showToast(msg) {
 }
 
 // =========================================================
-// 7. 註冊 PWA Service Worker（實現真正斷網離線存取）
+// 8. 註冊 PWA Service Worker（實現真正斷網離線存取）
 // =========================================================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
@@ -863,7 +1077,9 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+updateTripCountdown();
 initEcoMode();
 initVault();
 renderJpCards();
 initFocusDay();
+initGestures();
