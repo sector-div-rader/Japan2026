@@ -1,4 +1,4 @@
-const CACHE_NAME = 'japan2026-v20261130';
+const CACHE_NAME = 'japan2026-v20261130b';
 const CORE_ASSETS = [
   './',
   './index.html',
