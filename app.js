@@ -221,13 +221,16 @@ const PRESET_VAULT_ITEMS = [
   { id: 'v_flight', title: '✈️ 航班｜Jetstar GK028 (12/14 01:10) & GK027 (12/25 19:30)', placeholder: '輸入 Jetstar 6位數訂位代號 (PNR) 或電子機票號...', defaultCode: '', custom: false },
   { id: 'v_jrpass', title: '🚄 JR Pass｜NEW JR EAST PASS 東北 10日券 (12/14–12/23)', placeholder: '輸入 Eki-net 取票碼 / QR 兌換編號...', defaultCode: '', custom: false },
   { id: 'v_d1_aomori', title: '🏨 Day 1 住宿｜青森大和ROYNET酒店（12/14 入住・14:00起）', placeholder: '參考編號...', defaultCode: '2611271515541356963', custom: false },
-  { id: 'v_d2_bus', title: '🚌 Day 2 巴士｜JR 巴士東北「八甲田 2號」（12/15 08:10 青森站發・1號車）', placeholder: 'WILLER 預約編號...', defaultCode: '94995717', custom: false },
-  { id: 'v_aomoriya', title: '🏮 Day 2–3 住宿與表演｜星野青森屋（12/15 21:00 陸奧祭屋 D20/D21）', placeholder: '表演預約編號...', defaultCode: '64189-22436-b0ab3-88963-f8', custom: false },
+  { id: 'v_d1_dinner', title: '🍢 Day 1 晚餐｜助六 青森站前店（12/14 20:45・¥5,500套餐已付）', placeholder: '預訂編號...', defaultCode: 'UN72JT936J', custom: false },
+  { id: 'v_d2_bus', title: '🚌 Day 2 巴士｜WILLER「はっこうだ号 2便」（12/15 08:10 青森站發・1號車）', placeholder: 'WILLER 預約編號...', defaultCode: '44995717', custom: false },
+  { id: 'v_aomoriya', title: '🏮 Day 2–3 青森屋｜陸奧祭屋 21:00 (D20/D21) & 專車/餐飲ID', placeholder: '表演預約編號...', defaultCode: '64189-22436-b0ab3-88963-f8｜專車6019364/6021712/6021774/6023100｜餐飲6021761/6025466/6023023', custom: false },
   { id: 'v_d4_morioka', title: '🏨 Day 4–5 住宿｜盛岡站前里士滿酒店（12/17–12/19 連住 2 晚）', placeholder: '參考編號...', defaultCode: '5204477740', custom: false },
-  { id: 'v_yukinohana', title: '♨️ Day 8 住宿｜湯けむりの宿 雪の花（12/21 15:00 入住・已訂）', placeholder: '雪の花預約碼...', defaultCode: '26112989040000', custom: false },
-  { id: 'v_kiyotsu', title: '🚌 Day 9 巴士｜雪國觀光舍 清津峽直通巴士（12/22 09:50 第1便）', placeholder: '輸入 Select-Type 預約編號...', defaultCode: '', custom: false },
-  { id: 'v_ueno', title: '🏨 Day 10–11 住宿｜上野燦路都星辰大飯店（12/23–12/25 連住 2 晚）', placeholder: 'JAPANiCAN 訂單編號...', defaultCode: '6225748604', custom: false },
-  { id: 'v_others', title: '📝 其他日住宿備忘｜Day 6 會津若松 / Day 7 大宮站前酒店', placeholder: '記錄會津若松及大宮酒店確認號...', defaultCode: '', custom: false }
+  { id: 'v_d6_aizu', title: '🏨 Day 6 住宿｜東橫INN 會津若松站前（12/19 入住・已付 HK$598.60）', placeholder: '訂單編號...', defaultCode: '1359049774103550', custom: false },
+  { id: 'v_d7_omiya', title: '🏨 Day 7 住宿｜船舶酒店集團大宮REF酒店（12/20 入住・14:00起）', placeholder: '輸入大宮 REF 酒店參考編號...', defaultCode: '', custom: false },
+  { id: 'v_yukinohana', title: '♨️ Day 8 住宿｜湯けむりの宿 雪の花（12/21 15:00 入住・現金 ¥68,200）', placeholder: '雪の花預約碼...', defaultCode: '26112989040000', custom: false },
+  { id: 'v_kiyotsu', title: '🚌 Day 9 巴士｜雪國觀光舍 清津峽直通巴士（12/22 09:50 第1便・¥10,800已付）', placeholder: '預約備忘...', defaultCode: '12/22 09:50 1便（西口雪國觀光舍領票・已付 ¥10,800）', custom: false },
+  { id: 'v_d9_yokohama', title: '🏨 Day 9 住宿｜橫濱櫻木町 JR East Hotel Mets Premier（12/22 入住）', placeholder: '參考編號...', defaultCode: '6911956706', custom: false },
+  { id: 'v_ikebukuro', title: '🏨 Day 10–11 住宿｜DEL style 池袋東口（12/23–12/25 連住 2 晚）', placeholder: '參考編號...', defaultCode: 'k573xlq9', custom: false }
 ];
 
 let vaultDB = null;
@@ -595,9 +598,9 @@ const JP_PHRASES = [
     id: 'hakkoda',
     short: '八甲田巴士',
     days: [2],
-    label: '📍 Day 2 朝早青森站搭「八甲田 2號」出示預約（編號：94995717）＋ JR Pass',
-    jp: 'おはようございます。8時10分発の「はっこうだ2号」を予約した Hui Tungtung（予約番号：94995717）です。JR EAST PASS を持っています。',
-    zh: '早晨，我預約咗 08:10 開出嘅「八甲田 2號」（Hui Tungtung，編號 94995717），我有 JR EAST PASS。'
+    label: '📍 Day 2 朝早青森站搭「八甲田 2號」出示預約（編號：44995717）＋ JR Pass',
+    jp: 'おはようございます。8時10分発の「はっこうだ2号」を予約した Hui Tungtung（予約番号：44995717）です。JR EAST PASS を持っています。',
+    zh: '早晨，我預約咗 08:10 開出嘅「八甲田 2號」（Hui Tungtung，編號 44995717），我有 JR EAST PASS。'
   },
   {
     id: 'yukinohana',
